@@ -2,22 +2,8 @@ using System;
 
 namespace Utils.Types;
 
-public class Level(int initialValue)
+public class Level(int initialValue = 0) : Notifying<int>(initialValue)
 {
-    private int _value = initialValue;
-    public int Value
-    {
-        get => _value;
-        set
-        {
-            _value = value;
-            Changed?.Invoke(_value);
-        }
-    }
-
-    public event Action<int> Changed;
-
-
     public static implicit operator int(Level level) => level.Value;
 
     public static Level operator +(Level level, int value) => new(level.Value + value);

@@ -10,6 +10,8 @@ namespace Utils.Constants
             $"Index {index} in collection of type {collection.GetType()} is out of bounds";
         public static string NULL_ARGUMENT(string argName, System.Type argType) =>
             $"Argument '{argName}' of type {argType} is null";
+        public static string NULL_VARIABLE(string varName, System.Type varType) =>
+            $"Variable '{varName}' of type {varType} is null";
     }
 }
 

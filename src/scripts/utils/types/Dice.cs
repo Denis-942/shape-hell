@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace Utils
+namespace Utils.Types
 {
-    public class Dice<T>(Dictionary<T, float> initialItems)
+    public class Dice<T>(Dictionary<T, float> initialItems = null)
     {
         private Dictionary<T, float> _entries = initialItems;
 
@@ -78,6 +78,11 @@ namespace Utils
 
         public bool Validate()
         {
+            if (_entries == null)
+            {
+                GD.PushWarning(Utils.Constants.ErrorMessages.NULL_VARIABLE(nameof(_entries), typeof(Dictionary<T, float>)));
+                return false;
+            }
             float totalWeight = 0.0f;
             foreach (float weight in _entries.Values)
             {

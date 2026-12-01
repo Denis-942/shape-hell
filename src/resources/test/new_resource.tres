@@ -4,4 +4,10 @@
 
 [resource]
 script = ExtResource("1_6th85")
+WeaponName = "as"
+FireType = 2
+Rpm = 300
+Rps = 5.0
+FireDelay = 0.2
+BurstCount = 5
 metadata/_custom_type_script = "uid://cnyx3llda0h1e"
