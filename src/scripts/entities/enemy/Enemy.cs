@@ -44,6 +44,8 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 
     public override void _Ready()
     {
+        _player = GameManager.Instance.Player;
+
         // INFO temporary scaling functions
         MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * s);
         Damage = new(_baseDamage, Level.Value, (b, s) => b * s);
@@ -110,6 +112,7 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 
     public void Die()
     {
+        QueueFree();
         Died?.Invoke();
     }
 
