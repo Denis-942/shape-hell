@@ -45,4 +45,16 @@ public class Inventory(int capacity) : Storage<GunData>(capacity)
             _ammoDict[(type, weight)] = Mathf.Max(_ammoDict[(type, weight)] - amount, 0);
         }
     }
+
+    public int GetAmmo(AmmoType type, AmmoWeight weight)
+    {
+        if (_ammoDict.ContainsKey((type, weight)))
+        {
+            return _ammoDict[(type, weight)];
+        }
+        else
+        {
+            return 0;
+        }
+    }
 }

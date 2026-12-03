@@ -12,9 +12,9 @@ public struct HitscanEntry
     public float MaxDistance;
 }
 
-public partial class HitscanManager : Node // Autoload
+public partial class HitscanAutoload : Node // Autoload
 {
-    public static HitscanManager Instance { get; private set; }
+    public static HitscanAutoload Instance { get; private set; }
 
     private PackedScene _hitscanScene;
 
@@ -36,7 +36,7 @@ public partial class HitscanManager : Node // Autoload
         }
     }
 
-    public void FireHitscan()
+    public void FireHitscan(HitscanEntry hitscan)
     {
         int index = GetAvailableHitscanIndex();
 

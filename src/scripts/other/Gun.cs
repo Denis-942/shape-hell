@@ -3,6 +3,8 @@ using Game.Types;
 using System;
 using System.Threading.Tasks;
 
+namespace Game;
+
 public partial class Gun : Node3D
 {
     public event Action<int> AmmoAmountChanged;
@@ -59,7 +61,16 @@ public partial class Gun : Node3D
 
     private void Fire()
     {
-        // TODO: implement
+        HitscanEntry hitscan = new()
+        {
+            Damage = Data.Damage.Scaled,
+            Pierce = Data.Pierce,
+            OriginPoint = Position,
+            MaxDistance = Data.BulletRange,
+            Direction = GetRandomDirection()
+        };
+
+        HitscanAutoload.Instance.FireHitscan(hitscan);
     }
 
     public void StartShooting()
@@ -75,18 +86,24 @@ public partial class Gun : Node3D
     {
         if (Data.Ammo == 0 || _reloading) return;
 
-        // TODO: return condition for player not having ammo
+        // check if player has ammo to reload
+        Player player = GameManager.Instance.Player;
+        int playerAmmoAmount = player.Inventory.GetAmmo(Data.AmmoType, Data.AmmoWeight);
+        if (playerAmmoAmount == 0)
+        {
+            return;
+        }
 
         _reloading = true;
+        _reloading = false;
         await Task.Delay((int)(Data.ReloadTime * 1000.0));
         int ammoNeeded = Data.MaxAmmo - Data.Ammo;
 
-        // TODO: calculate ammo added amount based on the amount of ammo the player has
+        int ammoAdded = Mathf.Min(playerAmmoAmount, ammoNeeded);
 
-        // INFO temporary, will be replaced with '+= ammoAdded' or something similar
-        Data.Ammo += ammoNeeded;
+        Data.Ammo += ammoAdded;
 
-        // TODO: remove ammo from player
+        player.Inventory.RemoveAmmo(ammoAdded, Data.AmmoType, Data.AmmoWeight);
 
         _reloading = false;
         AmmoAmountChanged?.Invoke(Data.Ammo);
@@ -95,5 +112,14 @@ public partial class Gun : Node3D
     private bool CanShoot()
     {
         return _timer <= 0.0f && Data.Ammo > 0 && _reloading == false && _shooting == false;
+    }
+
+    private Vector3 GetRandomDirection()
+    {
+        // get random angle using SpreadAngle from GunData
+        double spread = GD.RandRange(-Data.SpreadAngle / 2.0, Data.SpreadAngle / 2.0);
+
+        // return the random direction using the random spread based on current gun position and rotation
+        return -GlobalBasis.Z.Rotated(Vector3.Up, (float)Mathf.DegToRad(spread));
     }
 }

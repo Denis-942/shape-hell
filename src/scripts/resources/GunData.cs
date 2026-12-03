@@ -102,7 +102,7 @@ public sealed partial class GunData : Resource
 
     [Export]
     private float _baseDamage;
-    public Utils.Types.ScalableValue<float, int> Damage;
+    public Utils.Types.Scalable<float, int> Damage;
 
     [Export]
     public Enums.AmmoType AmmoType { get; private set; }
