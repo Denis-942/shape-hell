@@ -29,6 +29,7 @@ public sealed partial class GameManager : Node
     }
 
     // events
+
     public event Action GameStarted;
     public event Action GameStopped;
     public event Action GamePaused;
@@ -48,6 +49,7 @@ public sealed partial class GameManager : Node
     public event Action InventoryClosed; // TODO: move to Player
 
     // exports
+
     [Export]
     public Player Player { get; private set; }
     [Export]
@@ -69,6 +71,7 @@ public sealed partial class GameManager : Node
 
 
     // members
+
     private bool _isGamePlaying;
     public bool IsGamePlaying
     {
@@ -178,6 +181,8 @@ public sealed partial class GameManager : Node
 
     private string _lastPlayedVersion;
 
+
+    // methods
 
     public override void _EnterTree()
     {
