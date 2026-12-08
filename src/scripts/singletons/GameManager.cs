@@ -31,7 +31,12 @@ public sealed partial class GameManager : Node
         }
     }
 
-    // events
+    // ! Constants
+
+    const string GameDataPath = "user://data.cfg";
+    const string GameDataPassword = "";
+
+    // ! Events
 
     public event Action GameStarted;
     public event Action GameStopped;
@@ -51,7 +56,7 @@ public sealed partial class GameManager : Node
     public event Action InventoryOpened; // TODO: move to Player
     public event Action InventoryClosed; // TODO: move to Player
 
-    // exports
+    // ! Exports
 
     [Export]
     public Player Player { get; private set; }
@@ -72,7 +77,7 @@ public sealed partial class GameManager : Node
     [Export]
     public Marker3D SpawnerPosition { get; private set; } // NOTE temporary
 
-    // members
+    // ! Members
 
     public List<GunData> Items { get; private set; }
 
@@ -186,9 +191,10 @@ public sealed partial class GameManager : Node
     private string _lastPlayedVersion;
     private GunData _starterWeaponData;
     private GunData _starterEditorWeaponData;
+    private int _waveEnemiesLeft;
 
 
-    // methods
+    // ! Methods
 
     public override void _EnterTree()
     {
@@ -211,7 +217,7 @@ public sealed partial class GameManager : Node
 
         _lastPlayedVersion = Utils.Functions.ProjectInfo.GetVersion();
 
-        // TODO: load player data
+        LoadGameData();
     }
 
     public override void _Process(double delta)
@@ -366,6 +372,60 @@ public sealed partial class GameManager : Node
     private void OnEnemyDied(Enemy enemy)
     {
         // TODO: implement
+        _waveEnemiesLeft--;
+        EnemyKillCount++;
+        Score += (int)(10 + ((CurrentWave - 1) * 0.5f));
+
+        // Weapon spawning
+        bool hasWeaponDrop = GD.Randf() <= 0.20f - Mathf.Min((CurrentWave - 1) * 0.005f, 0.15f);
+        if (hasWeaponDrop)
+        {
+            Dice<Rarity> raritySet = new();
+            raritySet.AddEntries(
+                (Rarity.Common, 0.25f),
+                (Rarity.Uncommon, 0.28f),
+                (Rarity.Rare, 0.20f),
+                (Rarity.Epic, 0.12f),
+                (Rarity.Legendary, 0.05f)
+            );
+            Rarity rarity = raritySet.Roll();
+            float positionX = enemy.GlobalPosition.X + (float)GD.RandRange(-1.0, 1.0);
+            float positionZ = enemy.GlobalPosition.Z + (float)GD.RandRange(-1.0, 1.0);
+            Vector3 itemPosition = new(positionX, 1.0f, positionZ);
+            List<GunData> items = [];
+            foreach (GunData item in Items)
+            {
+                if (item.Rarity == rarity) items.Add(item);
+            }
+            int randomItemIndex = Random.Shared.Next(0, items.Count);
+            GunData itemData = Utils.Functions.RandomElement(items);
+            itemData.Level.Value = enemy.Level.Value;
+            Spawner.Spawn<Gun>(itemData.GunScene, (gun) =>
+            {
+                gun.Position = itemPosition;
+            });
+        }
+        // Ammo spawning
+        bool hasAmmoDrop = GD.Randf() <= 0.80f - Mathf.Min((CurrentWave - 1) * 0.01f, 0.70f);
+        if (hasAmmoDrop)
+        {
+            AmmoType type = Utils.Functions.RandomElement(Enum.GetValues<AmmoType>());
+            AmmoWeight weight = Utils.Functions.RandomElement(Enum.GetValues<AmmoWeight>());
+            float levelMultiplier = 1.0f + ((enemy.Level - 1) * 0.1f);
+            float typeMultiplier = type == AmmoType.Bullet ? 4.0f : 1.0f;
+            float weightMultiplier = 5.0f - ((int)weight * 2);
+            int amount = (int)(Random.Shared.Next(1, 11) * levelMultiplier * typeMultiplier * weightMultiplier);
+
+            // TODO: make an AmmoDrop scene
+            var temp = new PackedScene();
+
+            Spawner.Spawn<AmmoDrop>(temp, (t) =>
+            {
+                var drop = new Drop<AmmoEntry>(new AmmoEntry(amount, type, weight));
+                t.Drop.Data = drop;
+                t.Position = enemy.Position;
+            });
+        }
     }
 
     private void OnPlayerDied()
@@ -382,11 +442,30 @@ public sealed partial class GameManager : Node
 
     private void SaveGameData()
     {
-        // TODO: implement
+        ConfigFile config = new();
+        config.SetValue("stats", "high_score", HighScore);
+        config.SetValue("stats", "best_wave", BestWave);
+        config.SetValue("stats", "playtime", Playtime);
+        config.SetValue("general", "last_played_version", _lastPlayedVersion);
+        // why do i even encrypt this shit when the source code is public???
+        // have a nice day btw, if youre reading this
+        config.SaveEncryptedPass(GameDataPath, GameDataPassword);
     }
 
     private void LoadGameData()
     {
-        // TODO: implement
+        ConfigFile config = new();
+        // the data is so secure with the "" password, cybersecurity expert
+        Error err = config.LoadEncryptedPass(GameDataPath, GameDataPassword);
+
+        if (err != Error.Ok)
+        {
+            GD.PushWarning("failed to load game data");
+        }
+
+        HighScore = (int)config.GetValue("stats", "high_score", 0);
+        BestWave = (int)config.GetValue("stats", "best_wave", 0);
+        Playtime = (double)config.GetValue("stats", "playtime", 0.0);
+        _lastPlayedVersion = (string)config.GetValue("general", "last_played_version", "");
     }
 }

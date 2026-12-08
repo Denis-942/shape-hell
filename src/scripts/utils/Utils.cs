@@ -8,6 +8,12 @@ namespace Utils
 {
     public static class Functions
     {
+        public static T RandomElement<T>(ICollection<T> collection)
+        {
+            int index = Random.Shared.Next(0, collection.Count);
+            return collection.ElementAt<T>(index);
+        }
+
         public static bool IsIndexValid<T>(int index, ICollection<T> collection)
         {
             if (collection == null)
