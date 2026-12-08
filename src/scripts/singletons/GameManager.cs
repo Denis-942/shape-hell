@@ -2,6 +2,9 @@ using Godot;
 using System;
 using System.Threading.Tasks;
 using Utils.Types;
+using Game.Enums;
+using System.Collections.Generic;
+using Game.Types;
 
 namespace Game;
 
@@ -69,8 +72,9 @@ public sealed partial class GameManager : Node
     [Export]
     public Marker3D SpawnerPosition { get; private set; } // NOTE temporary
 
-
     // members
+
+    public List<GunData> Items { get; private set; }
 
     private bool _isGamePlaying;
     public bool IsGamePlaying
@@ -180,6 +184,8 @@ public sealed partial class GameManager : Node
     }
 
     private string _lastPlayedVersion;
+    private GunData _starterWeaponData;
+    private GunData _starterEditorWeaponData;
 
 
     // methods
@@ -192,7 +198,7 @@ public sealed partial class GameManager : Node
 
     public override void _Ready()
     {
-        // TODO: load weapon datas
+        LoadWeaponDatas();
 
         EnemyDied += OnEnemyDied;
         PlayerDied += OnPlayerDied;
@@ -245,7 +251,24 @@ public sealed partial class GameManager : Node
 
     public void StartGame()
     {
-        // TODO: implement
+        // TODO: move to Player OnGameStarted event method
+        // Reset player position, clear inventory, heal, and give ammo
+        Player.GlobalPosition = new Vector3(0.0f, 2.0f, 0.0f);
+        Player.Inventory.Clear();
+        Player.Health.Value = Player.MaxHealth.Scaled;
+        Player.Inventory.SetAmmo(400, AmmoType.Bullet, AmmoWeight.Light);
+
+        KillAllEnemies();
+        ClearAllDrops();
+        SpawnStarterWeapon();
+
+        // Set default state
+        Score = 0;
+        EnemyKillCount = 0;
+        IsGamePlaying = true;
+        IsGamePaused = false;
+
+        StartWave(1);
     }
 
     public void QuitGame()
@@ -255,7 +278,18 @@ public sealed partial class GameManager : Node
 
     private void StartWave(int waveNumber)
     {
-        // TODO: implement
+        CurrentWave = waveNumber;
+
+        // NOTE temporary commented
+        // int waveEnemyCount = 0;
+
+        int waveEnemyAmount = (int)(5 + (CurrentWave * 0.95f));
+
+        // TODO: implement spawning
+
+        Player.Level.Value = CurrentWave;
+        WaveStarted?.Invoke(CurrentWave);
+        SaveGameData();
     }
 
     private void StartNextWave()
@@ -265,22 +299,68 @@ public sealed partial class GameManager : Node
 
     private void KillAllEnemies()
     {
-        // TODO: implement
+        foreach (Node node in EntityHolder.GetChildren())
+        {
+            if (node is Enemy)
+            {
+                node.QueueFree();
+            }
+        }
     }
 
     private void ClearAllDrops()
     {
-        // TODO: implement
+        foreach (Node node in ItemHolder.GetChildren())
+        {
+            node.QueueFree();
+        }
     }
 
     private void LoadWeaponDatas()
     {
-        // TODO: implement
+        string path = "res://src/resources/";
+        string[] files = ResourceLoader.ListDirectory(path);
+
+        Items = new(files.Length);
+
+        foreach (string file in files)
+        {
+            Items.Add(GD.Load<GunData>(path + file));
+        }
+
+        // TODO: set correct paths
+        _starterWeaponData = GD.Load<GunData>("res://src/resources/");
+        _starterEditorWeaponData = GD.Load<GunData>("res://src/resources/");
     }
 
     private void SpawnStarterWeapon()
     {
-        // TODO: implement
+        // Create a random position for the weapon
+        float x1 = -3.0f, x2 = 3.0f;
+        float z1 = -7.0f, z2 = 7.0f;
+        float x = (float)GD.RandRange(x1, x2);
+        float y = 2.0f;
+        float z = (float)GD.RandRange(z1, z2);
+
+        Vector3 weaponPosition = new(x, y, z);
+
+        PackedScene weaponScene;
+
+        if (OS.HasFeature("editor"))
+        {
+            weaponScene = _starterEditorWeaponData.GunScene;
+        }
+        else
+        {
+            weaponScene = _starterWeaponData.GunScene;
+        }
+
+        Spawner.Spawn<Gun>(weaponScene, (gun) =>
+        {
+            gun.Position = weaponPosition;
+            gun.Data.Level.Value = 1;
+            ItemHolder.AddChild(gun);
+        });
     }
 
     private void OnEnemyDied(Enemy enemy)
@@ -290,7 +370,8 @@ public sealed partial class GameManager : Node
 
     private void OnPlayerDied()
     {
-        // TODO: implement
+        PlayerDeathCount++;
+        IsGamePlaying = false;
     }
 
     private async void OnWaveFinished(int wave)

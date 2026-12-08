@@ -30,3 +30,9 @@ public enum AmmoWeight
     Medium,
     Heavy,
 }
+
+public enum HealthState
+{
+    Alive,
+    Dead,
+}

@@ -95,7 +95,7 @@ public partial class Gun : Node3D
         }
 
         _reloading = true;
-        _reloading = false;
+        // _reloading = false; // how did i write this?
         await Task.Delay((int)(Data.ReloadTime * 1000.0));
         int ammoNeeded = Data.MaxAmmo - Data.Ammo;
 

@@ -79,6 +79,11 @@ public partial class Spawner : Node, IHasLevel
         _isActive = false;
     }
 
+    public bool IsActive()
+    {
+        return _isActive;
+    }
+
     private Vector3 GetRandomPosition()
     {
         // get random values from 1.0 inclusive to 1.0 exclusive

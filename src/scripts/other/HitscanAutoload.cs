@@ -47,6 +47,7 @@ public partial class HitscanAutoload : Node // Autoload
     {
         Sprite3D hitscan = _hitscanScene.Instantiate<Sprite3D>();
         // TODO: add the hitscan as a child (to a holder or smth)
+        GameManager.Instance.BulletHolder.AddChild(hitscan);
         hitscan.Visible = false;
         hitscan.ProcessMode = Node.ProcessModeEnum.Disabled;
         return hitscan;
