@@ -19,9 +19,9 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     [Export]
     private Area3D _itemCollectionArea;
     [Export]
-    private Node3D _orientation;
+    public Node3D Orientation { get; private set; }
     [Export]
-    private Camera3D _camera;
+    public Camera3D Camera { get; private set; }
     [Export]
     private Node3D _hand;
 

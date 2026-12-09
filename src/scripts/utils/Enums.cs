@@ -36,3 +36,10 @@ public enum HealthState
     Alive,
     Dead,
 }
+
+public enum MoveState
+{
+    Idle,
+    Walk,
+    Sprint,
+}

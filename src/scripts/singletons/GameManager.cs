@@ -371,7 +371,6 @@ public sealed partial class GameManager : Node
 
     private void OnEnemyDied(Enemy enemy)
     {
-        // TODO: implement
         _waveEnemiesLeft--;
         EnemyKillCount++;
         Score += (int)(10 + ((CurrentWave - 1) * 0.5f));
