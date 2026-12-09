@@ -51,6 +51,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
 
     public override void _Ready()
     {
+        _controller = new(this);
         // NOTE temporary scaling function
         MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * s);
         Health = new(MaxHealth.Scaled);
@@ -65,6 +66,11 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
         HandleWeapon();
         HandlePassiveHealthRegen(delta);
         HandleZoom();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        _controller.PhysicsProcess(delta);
     }
 
     public void TakeDamage(float amount)
@@ -92,10 +98,10 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
         GameManager game = GameManager.Instance;
         game.GameStarted += () =>
         {
-            _camera.Current = true;
+            Camera.Current = true;
             HealthState = HealthState.Alive;
         };
-        game.GameStopped += () => _camera.Current = false;
+        game.GameStopped += () => Camera.Current = false;
     }
 
     private void HandleWeapon()
@@ -149,16 +155,16 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     {
         if (Input.IsActionJustPressed("zoom_in"))
         {
-            _camera.Position = _camera.Position with
+            Camera.Position = Camera.Position with
             {
-                Z = Mathf.Max(_camera.Position.Z - CameraZoomSensitivity, MinCameraZoom)
+                Z = Mathf.Max(Camera.Position.Z - CameraZoomSensitivity, MinCameraZoom)
             };
         }
         else if (Input.IsActionJustPressed("zoom_out"))
         {
-            _camera.Position = _camera.Position with
+            Camera.Position = Camera.Position with
             {
-                Z = Mathf.Min(_camera.Position.Z + CameraZoomSensitivity, MaxCameraZoom)
+                Z = Mathf.Min(Camera.Position.Z + CameraZoomSensitivity, MaxCameraZoom)
             };
         }
     }

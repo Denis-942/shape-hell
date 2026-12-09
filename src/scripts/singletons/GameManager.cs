@@ -375,6 +375,7 @@ public sealed partial class GameManager : Node
         EnemyKillCount++;
         Score += (int)(10 + ((CurrentWave - 1) * 0.5f));
 
+        // TODO: move to Enemy
         // Weapon spawning
         bool hasWeaponDrop = GD.Randf() <= 0.20f - Mathf.Min((CurrentWave - 1) * 0.005f, 0.15f);
         if (hasWeaponDrop)
@@ -404,6 +405,8 @@ public sealed partial class GameManager : Node
                 gun.Position = itemPosition;
             });
         }
+
+        // TODO: move to Enemy
         // Ammo spawning
         bool hasAmmoDrop = GD.Randf() <= 0.80f - Mathf.Min((CurrentWave - 1) * 0.01f, 0.70f);
         if (hasAmmoDrop)

@@ -5,7 +5,7 @@ using Game.Enums;
 
 public class PlayerController(Player player)
 {
-    private Player _player = player;
+    private readonly Player _player = player;
 
     [Export]
     private float _walkSpeed = 6.0f;

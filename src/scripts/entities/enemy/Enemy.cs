@@ -4,6 +4,7 @@ using Game.Interfaces;
 using Utils.Types;
 using Game.Types;
 using System.Linq;
+using Game.Enums;
 
 namespace Game;
 
@@ -19,7 +20,7 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
     [Export]
     private float _attackDelay;
     [Export]
-    private float _speed;
+    public float Speed { get; private set; }
     [Export]
     private Area3D _attackArea;
     [Export]
@@ -35,16 +36,18 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
     public Scalable<float, int> MaxHealth { get; private set; }
     public Scalable<float, int> Damage { get; private set; }
     public Level Level { get; private set; }
+    public HealthState HealthState { get; private set; } = HealthState.Alive;
+    public bool IsPlayerInAttackArea { get; private set; } = false;
 
     private Dice<GunData> _raritySet;
     private Player _player;
-    private bool _playerInAttackArea = false;
     private float _attackTimer = 0.0f;
 
 
     public override void _Ready()
     {
         _player = GameManager.Instance.Player;
+        _controller = new(this);
 
         // INFO temporary scaling functions
         MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * s);
@@ -77,25 +80,12 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Position.DistanceTo(Vector3.Zero) >= 100.0f)
-        {
-            Die(); // die when too far away, cuz theres no walls on the map yet
-        }
-
-        Vector3 direction = Vector3.Zero;
-        if (!_playerInAttackArea)
-        {
-            direction = Position.DirectionTo(_player.Position);
-        }
-        // cool ass keyword, stupidly rare microsoft W
-        Velocity = Position with { X = direction.X * _speed, Z = direction.Z * _speed };
-        LookAt(_player.Position);
-        MoveAndSlide();
+        _controller.PhysicsProcess(delta);
     }
 
     private bool CanAttackPlayer()
     {
-        return _attackTimer <= 0.0f && _playerInAttackArea;
+        return _attackTimer <= 0.0f && IsPlayerInAttackArea;
     }
 
     private void AttackPlayer()
@@ -112,6 +102,8 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 
     public void Die()
     {
+        if (HealthState == HealthState.Dead) return;
+        HealthState = HealthState.Dead;
         QueueFree();
         Died?.Invoke();
     }
@@ -132,7 +124,7 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
     {
         if (body is Player)
         {
-            _playerInAttackArea = true;
+            IsPlayerInAttackArea = true;
         }
     }
 
@@ -140,7 +132,7 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
     {
         if (body is Player)
         {
-            _playerInAttackArea = false;
+            IsPlayerInAttackArea = false;
         }
     }
 }
