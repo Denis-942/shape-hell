@@ -31,7 +31,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
 
     public Notifying<float> Health { get; private set; }
     public Scalable<float, int> MaxHealth { get; private set; }
-    public Level Level { get; private set; }
+    public Level Level { get; private set; } = new(1);
 
     public Inventory Inventory { get; private set; } = new(1024); // NOTE temporary capacity
 

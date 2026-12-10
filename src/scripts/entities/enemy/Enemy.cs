@@ -90,8 +90,8 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 
     private void AttackPlayer()
     {
+        _player.TakeDamage(Damage.Scaled);
         _attackTimer = _attackDelay;
-        // TODO: add logic for attacking player
     }
 
     public void TakeDamage(float amount)

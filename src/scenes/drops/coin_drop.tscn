@@ -4,7 +4,11 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dojuy"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w1yfh"]
+albedo_color = Color(1, 1, 0, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_5mcrr"]
+material = SubResource("StandardMaterial3D_w1yfh")
 
 [node name="CoinDrop" type="RigidBody3D" unique_id=1424294664 node_paths=PackedStringArray("_mesh")]
 script = ExtResource("1_kd1wn")

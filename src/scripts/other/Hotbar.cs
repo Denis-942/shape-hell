@@ -16,7 +16,7 @@ public class Hotbar(int capacity) : Storage<GunData>(capacity)
     {
         if (!Utils.Functions.IsIndexValid(index, _slots))
         {
-            GD.PushWarning(Utils.Constants.ErrorMessages.INDEX_OUT_OF_BOUNDS(index, _items));
+            GD.PushWarning(Utils.Constants.ErrorMessages.INDEX_OUT_OF_BOUNDS(index, _slots));
             return;
         }
         CurrentWeapon = _slots[index];

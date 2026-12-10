@@ -1,50 +1,10 @@
 [gd_scene format=3 uid="uid://cjx40r3c6ut4j"]
 
 [ext_resource type="Texture2D" uid="uid://dfswifwcayn5r" path="res://addons/godot-prototype-texture/PNG/checker_512x512/checker_cyan_512x512.png" id="1_5orbf"]
-[ext_resource type="Script" uid="uid://dcmhvmc603jsl" path="res://src/scripts_old/singletons/game.gd" id="1_s0bkk"]
-[ext_resource type="Script" uid="uid://dyc17kh50b4rk" path="res://src/scripts_old/other/spawner_data.gd" id="2_6fxmi"]
-[ext_resource type="Script" uid="uid://dcbjus20o1o1n" path="res://src/scripts_old/other/scaled_value.gd" id="2_17eu8"]
+[ext_resource type="Script" uid="uid://borkkjr0pcdj7" path="res://src/scripts/singletons/GameManager.cs" id="1_x75jv"]
 [ext_resource type="PackedScene" uid="uid://dlafe0w2emrtu" path="res://src/scenes/player.tscn" id="2_uqkm6"]
-[ext_resource type="PackedScene" uid="uid://ch7i3ft5abaoy" path="res://src/scenes/enemies/cube_enemy.tscn" id="3_tn3mo"]
-[ext_resource type="PackedScene" uid="uid://vknjttyq72ak" path="res://src/scenes/enemies/cuboid_enemy.tscn" id="4_17eu8"]
 [ext_resource type="PackedScene" uid="uid://bap8u1vhwec0k" path="res://src/scenes/test_dummy.tscn" id="4_rcsry"]
-[ext_resource type="PackedScene" uid="uid://ckqf8asfesob8" path="res://src/scenes/enemies/cylinder_enemy.tscn" id="5_tn3mo"]
-[ext_resource type="Script" uid="uid://cspwebtcpnd43" path="res://src/scripts_old/singletons/ui.gd" id="5_x75jv"]
-[ext_resource type="PackedScene" uid="uid://dam4lbsyrdl0h" path="res://src/scenes/inventory_slot.tscn" id="6_3rfr3"]
 [ext_resource type="FontFile" uid="uid://c6aj2iphg5erv" path="res://assets/fonts/roboto_mono/RobotoMono-VariableFont_wght.ttf" id="6_x75jv"]
-[ext_resource type="Script" uid="uid://57nvopw0y6cr" path="res://src/scripts_old/ui/game_version_label.gd" id="7_s0bkk"]
-[ext_resource type="Script" uid="uid://c68vo56tglquu" path="res://src/scripts/Test.cs" id="14_fb1g7"]
-[ext_resource type="PackedScene" uid="uid://dv0xm4irl8x2g" path="res://src/scenes/drops/coin_drop.tscn" id="15_lrm2w"]
-
-[sub_resource type="Resource" id="Resource_pg1kh"]
-script = ExtResource("2_6fxmi")
-spawn_scene = ExtResource("3_tn3mo")
-spawn_position = Vector3(0, 0, -40)
-spawn_amount = 5
-spawn_interval = 1.5
-spawn_limit = 20
-spawn_radius = 20.0
-metadata/_custom_type_script = "uid://dyc17kh50b4rk"
-
-[sub_resource type="Resource" id="Resource_hds2c"]
-script = ExtResource("2_6fxmi")
-spawn_scene = ExtResource("4_17eu8")
-spawn_position = Vector3(0, 0, -40)
-spawn_amount = 2
-spawn_interval = 2.0
-spawn_limit = 10
-spawn_radius = 20.0
-metadata/_custom_type_script = "uid://dyc17kh50b4rk"
-
-[sub_resource type="Resource" id="Resource_bpmo2"]
-script = ExtResource("2_6fxmi")
-spawn_scene = ExtResource("5_tn3mo")
-spawn_position = Vector3(0, 0, -40)
-spawn_amount = 3
-spawn_interval = 0.5
-spawn_limit = 15
-spawn_radius = 20.0
-metadata/_custom_type_script = "uid://dyc17kh50b4rk"
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uqkm6"]
 sky_top_color = Color(0.22719999, 0.48469332, 0.71, 1)
@@ -57,11 +17,6 @@ sky_material = SubResource("ProceduralSkyMaterial_uqkm6")
 [sub_resource type="Environment" id="Environment_rcsry"]
 background_mode = 2
 sky = SubResource("Sky_cu3ee")
-
-[sub_resource type="Resource" id="Resource_crmuw"]
-script = ExtResource("2_17eu8")
-base = 10000.0
-metadata/_custom_type_script = "uid://dcbjus20o1o1n"
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_riqys"]
 size = Vector3(1000, 0, 1000)
@@ -167,32 +122,17 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="FontVariation" id="FontVariation_s0bkk"]
-spacing_glyph = 1
-
 [node name="Root" type="Node" unique_id=230319032]
 
 [node name="Singletons" type="Node" parent="." unique_id=205338684]
 
-[node name="Game" type="Node" parent="Singletons" unique_id=920114810 node_paths=PackedStringArray("player", "test_dummy", "entity_holder", "item_holder", "spawner_holder", "projectile_holder", "game_map", "main_menu_camera", "ui_canvas_root", "spawner_pos")]
-script = ExtResource("1_s0bkk")
-player = NodePath("../../GameWorld/Holders/Entities/Player")
-test_dummy = NodePath("../../GameWorld/Holders/Entities/TestDummy")
-entity_holder = NodePath("../../GameWorld/Holders/Entities")
-item_holder = NodePath("../../GameWorld/Holders/Items")
-spawner_holder = NodePath("../../GameWorld/Holders/Spawners")
-projectile_holder = NodePath("../../GameWorld/Holders/Projectiles")
-game_map = NodePath("../../GameWorld/Map")
-main_menu_camera = NodePath("MainMenuCamera")
-ui_canvas_root = NodePath("../../CanvasLayer")
-spawner_pos = NodePath("../../GameWorld/Holders/Spawners/Node3D")
-cube_spawner_data = SubResource("Resource_pg1kh")
-cuboid_spawner_data = SubResource("Resource_hds2c")
-cylinder_spawner_data = SubResource("Resource_bpmo2")
-metadata/_custom_type_script = "uid://dcmhvmc603jsl"
+[node name="GameManager" type="Node" parent="Singletons" unique_id=656259209 node_paths=PackedStringArray("MainMenuCamera")]
+script = ExtResource("1_x75jv")
+MainMenuCamera = NodePath("MainMenuCamera")
+metadata/_custom_type_script = "uid://borkkjr0pcdj7"
 
-[node name="MainMenuCamera" type="Camera3D" parent="Singletons/Game" unique_id=1834265182]
-transform = Transform3D(-0.9955619, 0.09410826, -5.619428e-08, 0.060491655, 0.63993496, -0.76604444, -0.07209105, -0.7626448, -0.64278764, 0, 0, 0)
+[node name="MainMenuCamera" type="Camera3D" parent="Singletons/GameManager" unique_id=1834265182]
+transform = Transform3D(-0.995562, 0.09410824, -6.361179e-08, 0.060491662, 0.6399349, -0.76604444, -0.07209106, -0.7626447, -0.64278764, 0, 0, 0)
 current = true
 near = 1000.0
 
@@ -218,13 +158,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35)
 [node name="Player" parent="GameWorld/Holders/Entities" unique_id=1900480450 instance=ExtResource("2_uqkm6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
-[node name="TestDummy" parent="GameWorld/Holders/Entities" unique_id=1458412168 instance=ExtResource("4_rcsry")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.998151, 2, -10)
-_max_health = SubResource("Resource_crmuw")
+[node name="TestDummy" parent="GameWorld/Holders/Entities" unique_id=1653649264 instance=ExtResource("4_rcsry")]
 
 [node name="Items" type="Node" parent="GameWorld/Holders" unique_id=1340794023]
 
-[node name="Projectiles" type="Node" parent="GameWorld/Holders" unique_id=134315901]
+[node name="Bullets" type="Node" parent="GameWorld/Holders" unique_id=134315901]
 
 [node name="CameraDetectionArea" type="StaticBody3D" parent="GameWorld" unique_id=842596480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -255,37 +193,8 @@ transform = Transform3D(0.1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 8.
 visible = false
 texture = SubResource("GradientTexture2D_bhunq")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1001293988 node_paths=PackedStringArray("main_menu", "main_menu_start_button", "main_menu_quit_button", "main_menu_high_score_label", "main_menu_best_wave_label", "main_menu_playtime_label", "main_menu_camera", "pause_menu", "pause_menu_resume_button", "pause_menu_main_menu_button", "death_menu", "death_menu_restart_button", "death_menu_main_menu_button", "death_menu_enemy_kill_count_label", "inventory_menu", "inventory_menu_equip_slot", "inventory_menu_slots", "gameplay_overlay", "gameplay_overlay_score_label", "gameplay_overlay_high_score_label", "gameplay_overlay_wave_label", "gameplay_overlay_best_wave_label", "gameplay_overlay_player_health_progress_bar", "gameplay_overlay_player_health_label", "gameplay_overlay_player_health_percentage_label", "gameplay_overlay_player_ammo_label", "gameplay_overlay_player_bullet_ammo_reserve_label", "gameplay_overlay_player_shell_ammo_reserve_label")]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1001293988]
 process_mode = 3
-script = ExtResource("5_x75jv")
-main_menu = NodePath("Menus/MainMenu")
-main_menu_start_button = NodePath("Menus/MainMenu/VBoxContainer/PlayButton")
-main_menu_quit_button = NodePath("Menus/MainMenu/VBoxContainer/QuitButton")
-main_menu_high_score_label = NodePath("Menus/MainMenu/BestScores/HighScoreLabel")
-main_menu_best_wave_label = NodePath("Menus/MainMenu/BestScores/BestWaveLabel")
-main_menu_playtime_label = NodePath("Menus/MainMenu/PlaytimeLabel")
-main_menu_camera = NodePath("../Singletons/Game/MainMenuCamera")
-pause_menu = NodePath("Menus/PauseMenu")
-pause_menu_resume_button = NodePath("Menus/PauseMenu/VBoxContainer/ResumeButton")
-pause_menu_main_menu_button = NodePath("Menus/PauseMenu/VBoxContainer/MainMenuButton")
-death_menu = NodePath("Menus/DeathMenu")
-death_menu_restart_button = NodePath("Menus/DeathMenu/VBoxContainer/RestartButton")
-death_menu_main_menu_button = NodePath("Menus/DeathMenu/VBoxContainer/MainMenuButton")
-death_menu_enemy_kill_count_label = NodePath("Menus/DeathMenu/EnemyKillCountLabel")
-inventory_menu = NodePath("Menus/InventoryMenu")
-inventory_menu_equip_slot = NodePath("Menus/InventoryMenu/Panel/InventorySlot")
-inventory_menu_slots = NodePath("Menus/InventoryMenu/Panel/ScrollContainer/InventorySlots")
-gameplay_overlay = NodePath("Overlays/GameplayOverlay")
-gameplay_overlay_score_label = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer/ScoreLabel")
-gameplay_overlay_high_score_label = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer/HighScoreLabel")
-gameplay_overlay_wave_label = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer2/WaveLabel")
-gameplay_overlay_best_wave_label = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer2/BestWaveLabel")
-gameplay_overlay_player_health_progress_bar = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar")
-gameplay_overlay_player_health_label = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar/PlayerHealthLabel")
-gameplay_overlay_player_health_percentage_label = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar/PlayerHealthPercentageLabel")
-gameplay_overlay_player_ammo_label = NodePath("Overlays/GameplayOverlay/PlayerAmmoLabels/PlayerAmmo")
-gameplay_overlay_player_bullet_ammo_reserve_label = NodePath("Overlays/GameplayOverlay/PlayerAmmoLabels/PlayerBulletAmmo")
-gameplay_overlay_player_shell_ammo_reserve_label = NodePath("Overlays/GameplayOverlay/PlayerAmmoLabels/PlayerShellAmmo")
 
 [node name="Overlays" type="Control" parent="CanvasLayer" unique_id=1615850309]
 layout_mode = 3
@@ -646,33 +555,6 @@ The first prototype version release
 [/font_size]"
 fit_content = true
 
-[node name="GameVersionLabel" type="RichTextLabel" parent="CanvasLayer/Menus/MainMenu" unique_id=999229887]
-clip_contents = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-size_flags_vertical = 4
-focus_mode = 0
-mouse_filter = 2
-theme_override_fonts/normal_font = SubResource("FontVariation_s0bkk")
-bbcode_enabled = true
-text = "[color=#000a]current game version: 1.0.0-alpha
-you may encounter bugs"
-fit_content = true
-autowrap_mode = 0
-horizontal_alignment = 1
-script = ExtResource("7_s0bkk")
-prefix = "[color=#000a]current game version: "
-suffix = "
-you may encounter bugs"
-metadata/_custom_type_script = "uid://57nvopw0y6cr"
-
 [node name="PlaytimeLabel" type="Label" parent="CanvasLayer/Menus/MainMenu" unique_id=1499150989]
 layout_mode = 1
 offset_left = 16.0
@@ -889,26 +771,6 @@ text = "Inventory"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InventorySlot" parent="CanvasLayer/Menus/InventoryMenu/Panel" unique_id=1159048706 instance=ExtResource("6_3rfr3")]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 75.0
-offset_bottom = 0.0
-grow_vertical = 2
-
-[node name="EquippedWeaponLabel" type="Label" parent="CanvasLayer/Menus/InventoryMenu/Panel/InventorySlot" unique_id=1368121505]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_top = -40.0
-offset_bottom = -8.0
-grow_horizontal = 2
-text = "Equipped Weapon"
-vertical_alignment = 1
-
 [node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/Menus/InventoryMenu/Panel" unique_id=1308711503]
 layout_mode = 1
 anchors_preset = -1
@@ -923,17 +785,3 @@ offset_bottom = -16.0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-
-[node name="InventorySlot" parent="CanvasLayer/Menus/InventoryMenu/Panel/ScrollContainer/InventorySlots" unique_id=1773918334 instance=ExtResource("6_3rfr3")]
-layout_mode = 2
-
-[node name="InventorySlot2" parent="CanvasLayer/Menus/InventoryMenu/Panel/ScrollContainer/InventorySlots" unique_id=1475696992 instance=ExtResource("6_3rfr3")]
-layout_mode = 2
-
-[node name="InventorySlot3" parent="CanvasLayer/Menus/InventoryMenu/Panel/ScrollContainer/InventorySlots" unique_id=1440765545 instance=ExtResource("6_3rfr3")]
-layout_mode = 2
-
-[node name="Test" type="Node" parent="." unique_id=1766870709]
-script = ExtResource("14_fb1g7")
-coinScene = ExtResource("15_lrm2w")
-metadata/_custom_type_script = "uid://c68vo56tglquu"

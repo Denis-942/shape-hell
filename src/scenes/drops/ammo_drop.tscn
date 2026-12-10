@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dr4lwbccv4ryo"]
+
+[ext_resource type="Script" uid="uid://bqvc6wmgpdjro" path="res://src/scripts/other/drops/AmmoDrop.cs" id="1_npldt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w1yfh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0dabg"]
+albedo_color = Color(1, 0.54901963, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ibaxp"]
+material = SubResource("StandardMaterial3D_0dabg")
+
+[node name="AmmoDrop" type="RigidBody3D" unique_id=348901437]
+script = ExtResource("1_npldt")
+metadata/_custom_type_script = "uid://bqvc6wmgpdjro"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1256183602]
+shape = SubResource("BoxShape3D_w1yfh")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1171173264]
+mesh = SubResource("BoxMesh_ibaxp")

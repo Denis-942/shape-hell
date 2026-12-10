@@ -4,8 +4,9 @@ using Utils;
 
 namespace Game.Types;
 
-[Tool, GlobalClass]
-public sealed partial class GunData : Resource
+[Tool]
+[GlobalClass]
+public partial class GunData : Resource
 {
     [Export]
     public string WeaponName { get; set; }
@@ -128,7 +129,7 @@ public sealed partial class GunData : Resource
 
     public int Ammo { get; set; }
 
-    public Utils.Types.Level Level { get; set; }
+    public Utils.Types.Level Level { get; set; } = new();
 
 
     public GunData()

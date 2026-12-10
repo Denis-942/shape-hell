@@ -35,11 +35,11 @@ namespace Game
             //                 GD.Print("nulllll");
             //             }
 
-            Drop<(int, AmmoType, AmmoWeight)> drop = new((10, AmmoType.Bullet, AmmoWeight.Light));
-
-            AmmoDrop ammo = ammoScene.Instantiate<AmmoDrop>();
-
-            ammo.Drop = drop;
+            //             Drop<(int, AmmoType, AmmoWeight)> drop = new((10, AmmoType.Bullet, AmmoWeight.Light));
+            //
+            //             AmmoDrop ammo = ammoScene.Instantiate<AmmoDrop>();
+            //
+            //             ammo.Drop = drop;
 
 
         }

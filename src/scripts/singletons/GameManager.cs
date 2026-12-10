@@ -192,6 +192,7 @@ public sealed partial class GameManager : Node
     private GunData _starterWeaponData;
     private GunData _starterEditorWeaponData;
     private int _waveEnemiesLeft;
+    private PackedScene _ammoDropScene;
 
 
     // ! Methods
@@ -214,6 +215,7 @@ public sealed partial class GameManager : Node
         HighScore = 0;
         BestWave = 0;
         Playtime = 0;
+        _ammoDropScene = GD.Load<PackedScene>("res://src/scenes/drops/ammo_drop.tscn");
 
         _lastPlayedVersion = Utils.Functions.ProjectInfo.GetVersion();
 
@@ -334,9 +336,8 @@ public sealed partial class GameManager : Node
             Items.Add(GD.Load<GunData>(path + file));
         }
 
-        // TODO: set correct paths
-        _starterWeaponData = GD.Load<GunData>("res://src/resources/");
-        _starterEditorWeaponData = GD.Load<GunData>("res://src/resources/");
+        // _starterWeaponData = GD.Load<GunData>("res://src/resources/pistol_weapon_data.tres");
+        // _starterEditorWeaponData = GD.Load<GunData>("res://editor/test_weapon_data.tres");
     }
 
     private void SpawnStarterWeapon()
@@ -418,10 +419,7 @@ public sealed partial class GameManager : Node
             float weightMultiplier = 5.0f - ((int)weight * 2);
             int amount = (int)(Random.Shared.Next(1, 11) * levelMultiplier * typeMultiplier * weightMultiplier);
 
-            // TODO: make an AmmoDrop scene
-            var temp = new PackedScene();
-
-            Spawner.Spawn<AmmoDrop>(temp, (t) =>
+            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (t) =>
             {
                 var drop = new Drop<AmmoEntry>(new AmmoEntry(amount, type, weight));
                 t.Drop.Data = drop;
