@@ -39,14 +39,13 @@ public sealed partial class GameManager : Node
     // ! Events
 
     public event Action GameStarted;
-    public event Action GameStopped;
+    public event Action GameExited;
     public event Action GamePaused;
     public event Action GameUnpaused;
     public event Action<int> CurrentWaveChanged;
     public event Action<int> WaveStarted;
     public event Action<int> WaveFinished;
     public event Action<Enemy> EnemyDied;
-    public event Action PlayerDied;
     public event Action<int> EnemyKillCountChanged;
     public event Action<int> PlayerDeathCountChanged;
     public event Action<int> ScoreChanged;
@@ -208,7 +207,7 @@ public sealed partial class GameManager : Node
         LoadWeaponDatas();
 
         EnemyDied += OnEnemyDied;
-        PlayerDied += OnPlayerDied;
+        Player.Died += OnPlayerDied;
         WaveFinished += OnWaveFinished;
         EnemyKillCount = 0;
         PlayerDeathCount = 0;
@@ -277,11 +276,32 @@ public sealed partial class GameManager : Node
         IsGamePaused = false;
 
         StartWave(1);
+
+        GameStarted?.Invoke();
+    }
+
+    public void ExitGame()
+    {
+        IsGamePlaying = false;
+        IsGamePaused = false;
+        GameExited?.Invoke();
     }
 
     public void QuitGame()
     {
         GetTree().Quit();
+    }
+
+    public void PauseGame()
+    {
+        IsGamePaused = true;
+        GamePaused?.Invoke();
+    }
+
+    public void UnpauseGame()
+    {
+        IsGamePaused = false;
+        GameUnpaused?.Invoke();
     }
 
     private void StartWave(int waveNumber)
@@ -333,6 +353,7 @@ public sealed partial class GameManager : Node
 
         foreach (string file in files)
         {
+            if (file.EndsWith('/')) continue;
             Items.Add(GD.Load<GunData>(path + file));
         }
 

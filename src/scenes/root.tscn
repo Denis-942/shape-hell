@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://borkkjr0pcdj7" path="res://src/scripts/singletons/GameManager.cs" id="1_x75jv"]
 [ext_resource type="PackedScene" uid="uid://dlafe0w2emrtu" path="res://src/scenes/player.tscn" id="2_uqkm6"]
 [ext_resource type="PackedScene" uid="uid://bap8u1vhwec0k" path="res://src/scenes/test_dummy.tscn" id="4_rcsry"]
+[ext_resource type="Script" uid="uid://byo0bk7a1f0cy" path="res://src/scripts/singletons/UI.cs" id="5_3rfr3"]
 [ext_resource type="FontFile" uid="uid://c6aj2iphg5erv" path="res://assets/fonts/roboto_mono/RobotoMono-VariableFont_wght.ttf" id="6_x75jv"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uqkm6"]
@@ -195,6 +196,7 @@ texture = SubResource("GradientTexture2D_bhunq")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1001293988]
 process_mode = 3
+script = ExtResource("5_3rfr3")
 
 [node name="Overlays" type="Control" parent="CanvasLayer" unique_id=1615850309]
 layout_mode = 3

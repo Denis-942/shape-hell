@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://wln0ke3pahm1"]
+
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_dm2yi"]
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_yijgg"]
+
+[resource]
+script = ExtResource("1_dm2yi")
+WeaponName = "Heavy Shotgun"
+FireType = 2
+Rarity = 4
+Rpm = 300
+Rps = 5.0
+FireDelay = 0.2
+ShotCount = 20
+_baseDamage = 15.0
+AmmoType = 1
+AmmoWeight = 2
+MaxAmmo = 12
+ReloadTime = 1.3
+Pierce = 7
+BulletRange = 15.0
+SpreadAngle = 20.0
+DropScene = ExtResource("1_yijgg")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

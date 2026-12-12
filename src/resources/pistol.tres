@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://bcya627uucmou"]
+
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_8gup0"]
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_itylp"]
+
+[resource]
+script = ExtResource("1_itylp")
+WeaponName = "Pistol"
+Rpm = 600
+Rps = 10.0
+FireDelay = 0.1
+_baseDamage = 10.0
+MaxAmmo = 15
+ReloadTime = 0.5
+Pierce = 2
+BulletRange = 20.0
+SpreadAngle = 5.0
+DropScene = ExtResource("1_8gup0")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

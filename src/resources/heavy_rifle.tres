@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://budixsr7dxrs6"]
+
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_0paxx"]
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_prqri"]
+
+[resource]
+script = ExtResource("1_prqri")
+WeaponName = "Heavy Rifle"
+Rarity = 3
+Rpm = 420
+Rps = 7.0
+FireDelay = 0.14285715
+_baseDamage = 22.0
+AmmoWeight = 2
+MaxAmmo = 40
+ReloadTime = 2.3
+Pierce = 5
+BulletRange = 36.0
+SpreadAngle = 4.0
+DropScene = ExtResource("1_0paxx")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvd23y3umpox2"]
 
-[ext_resource type="Script" uid="uid://dgi7qh6o6eym0" path="res://src/scripts/other/drops/weapon_drop.gd" id="1_u4uj0"]
+[ext_resource type="Script" uid="uid://dgi7qh6o6eym0" path="res://src/scripts_old/other/drops/weapon_drop.gd" id="1_u4uj0"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riqys"]
 
@@ -12,10 +12,9 @@ radial_segments = 16
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bhunq"]
 
-[node name="WeaponDrop" type="RigidBody3D" unique_id=1429722472 node_paths=PackedStringArray("_mesh")]
+[node name="WeaponDrop" type="RigidBody3D" unique_id=157243056]
 collision_layer = 16
 script = ExtResource("1_u4uj0")
-_mesh = NodePath("MeshInstance3D")
 metadata/_custom_type_script = "uid://dgi7qh6o6eym0"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=653388311]

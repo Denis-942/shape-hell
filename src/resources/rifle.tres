@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://dfblpbc8brb3t"]
+
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_brlr8"]
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_mmlyj"]
+
+[resource]
+script = ExtResource("1_mmlyj")
+WeaponName = "Rifle"
+Rarity = 1
+Rpm = 720
+Rps = 12.0
+FireDelay = 0.083333336
+_baseDamage = 11.0
+MaxAmmo = 30
+ReloadTime = 1.6
+Pierce = 3
+BulletRange = 32.0
+SpreadAngle = 3.0
+DropScene = ExtResource("1_brlr8")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

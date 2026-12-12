@@ -101,7 +101,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
             Camera.Current = true;
             HealthState = HealthState.Alive;
         };
-        game.GameStopped += () => Camera.Current = false;
+        game.GameExited += () => Camera.Current = false;
     }
 
     private void HandleWeapon()

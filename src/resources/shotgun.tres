@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://bi8y50nym0nsd"]
+
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_a8uwk"]
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_eglhi"]
+
+[resource]
+script = ExtResource("1_a8uwk")
+WeaponName = "Shotgun"
+FireType = 2
+Rpm = 240
+Rps = 4.0
+FireDelay = 0.25
+ShotCount = 10
+_baseDamage = 5.0
+AmmoType = 1
+MaxAmmo = 6
+ReloadTime = 1.2
+Pierce = 4
+BulletRange = 10.0
+SpreadAngle = 30.0
+DropScene = ExtResource("1_eglhi")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

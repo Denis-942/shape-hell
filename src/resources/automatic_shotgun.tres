@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://bru4tsx7uai4o"]
+
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_2peod"]
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_w5rch"]
+
+[resource]
+script = ExtResource("1_2peod")
+WeaponName = "Automatic Shotgun"
+FireType = 2
+Rarity = 2
+Rpm = 600
+Rps = 10.0
+FireDelay = 0.1
+ShotCount = 8
+_baseDamage = 7.0
+AmmoType = 1
+MaxAmmo = 18
+ReloadTime = 1.5
+Pierce = 3
+BulletRange = 14.0
+SpreadAngle = 25.0
+DropScene = ExtResource("1_w5rch")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

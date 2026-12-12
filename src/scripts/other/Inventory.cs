@@ -8,6 +8,8 @@ namespace Game;
 
 public class Inventory(int capacity) : Storage<GunData>(capacity)
 {
+    public event Action AmmoAmountChanged;
+
     private Dictionary<(AmmoType, AmmoWeight), int> _ammoDict;
 
     public void SetAmmo(int amount, AmmoType type, AmmoWeight weight)
@@ -20,6 +22,7 @@ public class Inventory(int capacity) : Storage<GunData>(capacity)
         {
             _ammoDict[(type, weight)] = Mathf.Max(amount, 0);
         }
+        AmmoAmountChanged?.Invoke();
     }
 
     public void AddAmmo(int amount, AmmoType type, AmmoWeight weight)
@@ -32,6 +35,7 @@ public class Inventory(int capacity) : Storage<GunData>(capacity)
         {
             _ammoDict[(type, weight)] += amount;
         }
+        AmmoAmountChanged?.Invoke();
     }
 
     public void RemoveAmmo(int amount, AmmoType type, AmmoWeight weight)
@@ -44,6 +48,7 @@ public class Inventory(int capacity) : Storage<GunData>(capacity)
         {
             _ammoDict[(type, weight)] = Mathf.Max(_ammoDict[(type, weight)] - amount, 0);
         }
+        AmmoAmountChanged?.Invoke();
     }
 
     public int GetAmmo(AmmoType type, AmmoWeight weight)
