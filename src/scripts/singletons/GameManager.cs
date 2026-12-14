@@ -359,8 +359,8 @@ public sealed partial class GameManager : Node
             Items.Add(GD.Load<GunData>(path + file));
         }
 
-        // _starterWeaponData = GD.Load<GunData>("res://src/resources/pistol_weapon_data.tres");
-        // _starterEditorWeaponData = GD.Load<GunData>("res://editor/test_weapon_data.tres");
+        _starterWeaponData = GD.Load<GunData>("res://src/resources/pistol.tres");
+        _starterEditorWeaponData = GD.Load<GunData>("res://src/resources/pistol.tres");
     }
 
     private void SpawnStarterWeapon()
@@ -388,6 +388,7 @@ public sealed partial class GameManager : Node
         Spawner.Spawn<Gun>(weaponScene, (gun) =>
         {
             gun.Position = weaponPosition;
+            gun.Data = _starterWeaponData;
             gun.Data.Level.Value = 1;
             ItemHolder.AddChild(gun);
         });

@@ -10,7 +10,7 @@ public class Inventory(int capacity) : Storage<GunData>(capacity)
 {
     public event Action AmmoAmountChanged;
 
-    private Dictionary<(AmmoType, AmmoWeight), int> _ammoDict;
+    private Dictionary<(AmmoType, AmmoWeight), int> _ammoDict = new();
 
     public void SetAmmo(int amount, AmmoType type, AmmoWeight weight)
     {

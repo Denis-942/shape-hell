@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_fq6jk"]
 [ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_hloq3"]
+[ext_resource type="PackedScene" uid="uid://dpq7hxe5c64wd" path="res://src/scenes/weapons/gun.tscn" id="2_gty5d"]
 
 [resource]
 script = ExtResource("1_hloq3")
@@ -18,5 +19,6 @@ ReloadTime = 0.8
 Pierce = 2
 BulletRange = 24.0
 SpreadAngle = 4.0
+GunScene = ExtResource("2_gty5d")
 DropScene = ExtResource("1_fq6jk")
 metadata/_custom_type_script = "uid://cnyx3llda0h1e"

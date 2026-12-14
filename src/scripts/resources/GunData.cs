@@ -131,18 +131,14 @@ public partial class GunData : Resource
 
     public Utils.Types.Level Level { get; set; } = new();
 
-
     public GunData()
     {
         // INFO temporary scaling
         Damage = new(_baseDamage, 1, (b, s) => b * s);
         Level.Changed += (newLevel) => Damage.Scalar = newLevel;
-
-        // INFO temporary
-        GunScene = GD.Load<PackedScene>("res://src/scenes/weapons/ranged_weapon.tscn");
     }
 
-    // TODO: public Gun CreateInstance() {}
+    // TODO: Copy()
 
     public override void _ValidateProperty(Godot.Collections.Dictionary property)
     {

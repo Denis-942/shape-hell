@@ -20,7 +20,7 @@ public partial class HotbarSlot : InventorySlot
     }
 
     [Export]
-    private Sprite2D _slotBorder;
+    private Control _slotBorder;
 
     public bool IsSelected { get; private set; } = false;
 

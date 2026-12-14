@@ -5,11 +5,12 @@ using System.Threading.Tasks;
 
 namespace Game;
 
+[GlobalClass]
 public partial class Gun : Node3D
 {
     public event Action<int> AmmoAmountChanged;
 
-    public GunData Data { get; private set; }
+    public GunData Data { get; set; }
 
     private double _timer = 0.0f;
     private bool _shooting = false;

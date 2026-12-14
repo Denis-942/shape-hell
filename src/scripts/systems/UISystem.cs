@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using Game.Types;
 using Game.Enums;
+using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace Game;
 
@@ -47,8 +49,6 @@ public partial class UISystem : Node
     private Control _inventoryMenu;
     [Export]
     private Control _inventoryMenuInventorySlots;
-    [Export]
-    private Control _inventoryMenuHotbarSlots;
 
     [ExportSubgroup("Gameplay Overlay", "_gameplayOverlay")]
     [Export]
@@ -61,6 +61,8 @@ public partial class UISystem : Node
     private Label _gameplayOverlayCurrentWaveLabel;
     [Export]
     private Label _gameplayOverlayBestWaveLabel;
+    [Export]
+    private Control _gameplayOverlayHotbarSlots;
 
     [ExportSubgroup("Gameplay Overlay/Player", "_gameplayOverlayPlayer")]
     [Export]
@@ -81,7 +83,7 @@ public partial class UISystem : Node
 
     private PackedScene _hotbarSlotScene;
 
-    private List<Control> _menus;
+    private List<Control> _menus = [];
 
     private List<InventorySlot> _inventorySlots;
 
@@ -103,6 +105,12 @@ public partial class UISystem : Node
         _menus.Add(_pauseMenu);
         _menus.Add(_deathMenu);
         _menus.Add(_inventoryMenu);
+
+        _inventorySlotScene = GD.Load<PackedScene>("res://src/scenes/ui/inventory_slot.tscn");
+        _hotbarSlotScene = GD.Load<PackedScene>("res://src/scenes/ui/hotbar_slot.tscn");
+
+        Debug.Assert(_inventorySlotScene != null);
+        Debug.Assert(_hotbarSlotScene != null);
 
         InitSlots();
 
@@ -202,31 +210,31 @@ public partial class UISystem : Node
         {
             node.QueueFree();
         }
-        foreach (Node node in _inventoryMenuHotbarSlots.GetChildren())
+        foreach (Node node in _gameplayOverlayHotbarSlots.GetChildren())
         {
             node.QueueFree();
         }
         // ...no child was hurt during those foreach loops
 
         Inventory inv = GameManager.Instance.Player.Inventory;
-        _inventorySlots = new(inv.Count);
+        _inventorySlots = new(inv.Capacity);
 
         Hotbar hotbar = GameManager.Instance.Player.Hotbar;
-        _hotbarSlots = new(hotbar.Count);
+        _hotbarSlots = new(hotbar.Capacity);
 
-        for (int i = 0; i < inv.Count; i++)
+        for (int i = 0; i < inv.Capacity; i++)
         {
             InventorySlot slot = _inventorySlotScene.Instantiate<InventorySlot>();
             _inventoryMenuInventorySlots.AddChild(slot);
             slot.Init(i);
-            _inventorySlots[i] = slot;
+            _inventorySlots.Add(slot);
         }
-        for (int i = 0; i < hotbar.Count; i++)
+        for (int i = 0; i < hotbar.Capacity; i++)
         {
             HotbarSlot slot = _hotbarSlotScene.Instantiate<HotbarSlot>();
-            _inventoryMenuHotbarSlots.AddChild(slot);
+            _gameplayOverlayHotbarSlots.AddChild(slot);
             slot.Init(i);
-            _hotbarSlots[i] = slot;
+            _hotbarSlots.Add(slot);
         }
     }
 

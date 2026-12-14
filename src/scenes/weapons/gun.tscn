@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dpq7hxe5c64wd"]
+
+[ext_resource type="Script" uid="uid://dvf5wf5qg0mtj" path="res://src/scripts/other/Gun.cs" id="1_rs5jq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riqys"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_m3jtk"]
+material = SubResource("StandardMaterial3D_riqys")
+radius = 0.15
+height = 0.7
+radial_segments = 16
+
+[node name="Gun" type="Node3D" unique_id=128732887]
+script = ExtResource("1_rs5jq")
+metadata/_custom_type_script = "uid://dvf5wf5qg0mtj"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=889481799]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_m3jtk")

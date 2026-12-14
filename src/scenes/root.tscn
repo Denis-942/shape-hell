@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bap8u1vhwec0k" path="res://src/scenes/test_dummy.tscn" id="4_rcsry"]
 [ext_resource type="Script" uid="uid://cj6jy64beku3" path="res://src/scripts/systems/UISystem.cs" id="5_3rfr3"]
 [ext_resource type="FontFile" uid="uid://c6aj2iphg5erv" path="res://assets/fonts/roboto_mono/RobotoMono-VariableFont_wght.ttf" id="6_x75jv"]
+[ext_resource type="PackedScene" uid="uid://6yvuuhtq0gtu" path="res://src/scenes/ui/item_tooltip.tscn" id="7_s0bkk"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uqkm6"]
 sky_top_color = Color(0.22719999, 0.48469332, 0.71, 1)
@@ -127,9 +128,16 @@ corner_radius_bottom_left = 8
 
 [node name="Singletons" type="Node" parent="." unique_id=205338684]
 
-[node name="GameManager" type="Node" parent="Singletons" unique_id=656259209 node_paths=PackedStringArray("MainMenuCamera")]
+[node name="GameManager" type="Node" parent="Singletons" unique_id=656259209 node_paths=PackedStringArray("Player", "EntityHolder", "ItemHolder", "SpawnerHolder", "BulletHolder", "Map", "MainMenuCamera", "ItemTooltip")]
 script = ExtResource("1_x75jv")
+Player = NodePath("../../GameWorld/Holders/Entities/Player")
+EntityHolder = NodePath("../../GameWorld/Holders/Entities")
+ItemHolder = NodePath("../../GameWorld/Holders/Items")
+SpawnerHolder = NodePath("../../GameWorld/Holders/Spawners")
+BulletHolder = NodePath("../../GameWorld/Holders/Bullets")
+Map = NodePath("../../GameWorld/Map")
 MainMenuCamera = NodePath("MainMenuCamera")
+ItemTooltip = NodePath("../../CanvasLayer/Other/ItemTooltip")
 metadata/_custom_type_script = "uid://borkkjr0pcdj7"
 
 [node name="MainMenuCamera" type="Camera3D" parent="Singletons/GameManager" unique_id=1834265182]
@@ -194,7 +202,7 @@ transform = Transform3D(0.1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 8.
 visible = false
 texture = SubResource("GradientTexture2D_bhunq")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1001293988 node_paths=PackedStringArray("_mainMenu", "_mainMenuStartButton", "_mainMenuQuitButton", "_mainMenuHighScoreLabel", "_mainMenuBestWaveLabel", "_mainMenuPlaytimeLabel", "_mainMenuCamera", "_pauseMenu", "_pauseMenuResumeButton", "_pauseMenuMainMenuButton", "_deathMenu", "_deathMenuRestartButton", "_deathMenuMainMenuButton", "_deathMenuEnemyKillCountLabel", "_inventoryMenu", "_inventoryMenuInventorySlots", "_gameplayOverlay", "_gameplayOverlayScoreLabel", "_gameplayOverlayHighScoreLabel", "_gameplayOverlayCurrentWaveLabel", "_gameplayOverlayBestWaveLabel", "_gameplayOverlayPlayerHealthProgressBar", "_gameplayOverlayPlayerHealthLabel", "_gameplayOverlayPlayerHealthPercentageLabel", "_gameplayOverlayPlayerAmmoLabel", "_gameplayOverlayPlayerBulletAmmoLabel", "_gameplayOverlayPlayerShellAmmoLabel")]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1001293988 node_paths=PackedStringArray("_mainMenu", "_mainMenuStartButton", "_mainMenuQuitButton", "_mainMenuHighScoreLabel", "_mainMenuBestWaveLabel", "_mainMenuPlaytimeLabel", "_mainMenuCamera", "_pauseMenu", "_pauseMenuResumeButton", "_pauseMenuMainMenuButton", "_deathMenu", "_deathMenuRestartButton", "_deathMenuMainMenuButton", "_deathMenuEnemyKillCountLabel", "_inventoryMenu", "_inventoryMenuInventorySlots", "_gameplayOverlay", "_gameplayOverlayScoreLabel", "_gameplayOverlayHighScoreLabel", "_gameplayOverlayCurrentWaveLabel", "_gameplayOverlayBestWaveLabel", "_gameplayOverlayHotbarSlots", "_gameplayOverlayPlayerHealthProgressBar", "_gameplayOverlayPlayerHealthLabel", "_gameplayOverlayPlayerHealthPercentageLabel", "_gameplayOverlayPlayerAmmoLabel", "_gameplayOverlayPlayerBulletAmmoLabel", "_gameplayOverlayPlayerShellAmmoLabel")]
 process_mode = 3
 script = ExtResource("5_3rfr3")
 _mainMenu = NodePath("Menus/MainMenu")
@@ -218,6 +226,7 @@ _gameplayOverlayScoreLabel = NodePath("Overlays/GameplayOverlay/HBoxContainer/VB
 _gameplayOverlayHighScoreLabel = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer/HighScoreLabel")
 _gameplayOverlayCurrentWaveLabel = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer2/WaveLabel")
 _gameplayOverlayBestWaveLabel = NodePath("Overlays/GameplayOverlay/HBoxContainer/VBoxContainer2/BestWaveLabel")
+_gameplayOverlayHotbarSlots = NodePath("Overlays/GameplayOverlay/HotbarSlots")
 _gameplayOverlayPlayerHealthProgressBar = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar")
 _gameplayOverlayPlayerHealthLabel = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar/PlayerHealthLabel")
 _gameplayOverlayPlayerHealthPercentageLabel = NodePath("Overlays/GameplayOverlay/PlayerHealthProgressBar/PlayerHealthPercentageLabel")
@@ -235,7 +244,6 @@ grow_vertical = 2
 metadata/_edit_lock_ = true
 
 [node name="GameplayOverlay" type="Control" parent="CanvasLayer/Overlays" unique_id=2004916217]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -390,6 +398,17 @@ label_settings = SubResource("LabelSettings_riqys")
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="HotbarSlots" type="HBoxContainer" parent="CanvasLayer/Overlays/GameplayOverlay" unique_id=2085960751]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 0
+
 [node name="Menus" type="Control" parent="CanvasLayer" unique_id=1130069794]
 layout_mode = 3
 anchors_preset = 15
@@ -400,6 +419,7 @@ grow_vertical = 2
 metadata/_edit_lock_ = true
 
 [node name="MainMenu" type="Control" parent="CanvasLayer/Menus" unique_id=191423243]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -814,3 +834,8 @@ offset_bottom = -16.0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="Other" type="Node" parent="CanvasLayer" unique_id=1955244986]
+
+[node name="ItemTooltip" parent="CanvasLayer/Other" unique_id=1353553137 instance=ExtResource("7_s0bkk")]
+visible = false
