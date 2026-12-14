@@ -46,9 +46,9 @@ public partial class UISystem : Node
     [Export]
     private Control _inventoryMenu;
     [Export]
-    private Control _inventoryMenuEquipSlot; // TODO: change later
+    private Control _inventoryMenuInventorySlots;
     [Export]
-    private Control _inventoryMenuSlots;
+    private Control _inventoryMenuHotbarSlots;
 
     [ExportSubgroup("Gameplay Overlay", "_gameplayOverlay")]
     [Export]
@@ -79,9 +79,13 @@ public partial class UISystem : Node
 
     private PackedScene _inventorySlotScene;
 
+    private PackedScene _hotbarSlotScene;
+
     private List<Control> _menus;
 
-    private List<Control> _inventorySlots; // TODO: change later
+    private List<InventorySlot> _inventorySlots;
+
+    private List<HotbarSlot> _hotbarSlots;
 
 
 
@@ -99,6 +103,11 @@ public partial class UISystem : Node
         _menus.Add(_pauseMenu);
         _menus.Add(_deathMenu);
         _menus.Add(_inventoryMenu);
+
+        InitSlots();
+
+        HideOverlay(_gameplayOverlay);
+        ShowMenu(_mainMenu);
     }
 
     private void InitEvents()
@@ -139,6 +148,7 @@ public partial class UISystem : Node
         game.InventoryOpened += OnInventoryOpened;
         game.InventoryClosed += OnInventoryClosed;
         game.Player.Inventory.AmmoAmountChanged += OnInventoryAmmoAmountChanged;
+        game.Player.Inventory.SlotUpdated += OnInventorySlotUpdated;
 
         game.Player.Hotbar.WeaponEquipped += OnHotbarWeaponEquipped;
         game.Player.Hotbar.WeaponUnequipped += OnHotbarWeaponUnequipped;
@@ -185,9 +195,39 @@ public partial class UISystem : Node
         overlay.Hide();
     }
 
-    private void InitInventorySlots()
+    private void InitSlots()
     {
-        // TODO: implement
+        // no child stays alive...
+        foreach (Node node in _inventoryMenuInventorySlots.GetChildren())
+        {
+            node.QueueFree();
+        }
+        foreach (Node node in _inventoryMenuHotbarSlots.GetChildren())
+        {
+            node.QueueFree();
+        }
+        // ...no child was hurt during those foreach loops
+
+        Inventory inv = GameManager.Instance.Player.Inventory;
+        _inventorySlots = new(inv.Count);
+
+        Hotbar hotbar = GameManager.Instance.Player.Hotbar;
+        _hotbarSlots = new(hotbar.Count);
+
+        for (int i = 0; i < inv.Count; i++)
+        {
+            InventorySlot slot = _inventorySlotScene.Instantiate<InventorySlot>();
+            _inventoryMenuInventorySlots.AddChild(slot);
+            slot.Init(i);
+            _inventorySlots[i] = slot;
+        }
+        for (int i = 0; i < hotbar.Count; i++)
+        {
+            HotbarSlot slot = _hotbarSlotScene.Instantiate<HotbarSlot>();
+            _inventoryMenuHotbarSlots.AddChild(slot);
+            slot.Init(i);
+            _hotbarSlots[i] = slot;
+        }
     }
 
     private void UpdatePlayerHealthUI(float value)
@@ -231,6 +271,21 @@ public partial class UISystem : Node
         ShowMenu(_deathMenu);
     }
 
+    private void OnHotbarSlotUpdated(int index, GunData data)
+    {
+        _hotbarSlots[index].UpdateData(data);
+    }
+
+    private void OnHotbarWeaponEquipped(GunData data)
+    {
+        // TODO: implement
+    }
+
+    private void OnHotbarWeaponUnequipped(GunData data)
+    {
+        // TODO: implement
+    }
+
     private void OnInventoryOpened()
     {
         ShowMenu(_inventoryMenu);
@@ -243,7 +298,7 @@ public partial class UISystem : Node
 
     private void OnInventorySlotUpdated(int index, GunData data)
     {
-        // TODO: implement
+        _inventorySlots[index].UpdateData(data);
     }
 
     private void OnInventoryAmmoAmountChanged()
@@ -260,21 +315,6 @@ public partial class UISystem : Node
             $"Bullets  {lightBullets} L / {mediumBullets} M / {heavyBullets} H";
         _gameplayOverlayPlayerShellAmmoLabel.Text =
             $"Shells   {lightShells} L / {mediumShells} M {heavyShells} H";
-    }
-
-    private void OnHotbarSlotUpdated(int index, GunData data)
-    {
-        // TODO: implement
-    }
-
-    private void OnHotbarWeaponEquipped(GunData data)
-    {
-        // TODO: implement
-    }
-
-    private void OnHotbarWeaponUnequipped(GunData data)
-    {
-        // TODO: implement
     }
 
     private void OnWaveStarted(int waveNumber)

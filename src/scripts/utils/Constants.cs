@@ -1,5 +1,8 @@
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using Game.Types;
+using Godot;
+using Game.Enums;
 
 namespace Utils.Constants
 {
@@ -27,5 +30,47 @@ namespace Game.Constants
 
         public static string SLOT_EMPTY<T>(int index, Storage<T> storage) where T : class =>
             $"Slot at index '{index}' in storage '{storage}' is empty";
+    }
+
+    public static class Colors
+    {
+        public static FrozenDictionary<Rarity, Color> RarityColors = new Dictionary<Rarity, Color>
+        {
+            [Rarity.Common] = Godot.Colors.LightBlue,
+            [Rarity.Uncommon] = Godot.Colors.LightGreen,
+            [Rarity.Rare] = Godot.Colors.DeepSkyBlue,
+            [Rarity.Epic] = Godot.Colors.Purple,
+            [Rarity.Legendary] = Godot.Colors.Gold,
+        }.ToFrozenDictionary();
+    }
+
+    public static class Strings
+    {
+        public static FrozenDictionary<FireType, string> FireTypeStrings = new Dictionary<FireType, string>
+        {
+            [FireType.Single] = "Single Fire",
+            [FireType.Burst] = "Burst Fire",
+            [FireType.Shotgun] = "Shotgun",
+        }.ToFrozenDictionary();
+
+        public static FrozenDictionary<AmmoType, string> AmmoTypeStrings = new Dictionary<AmmoType, string>
+        {
+            [AmmoType.Bullet] = "Bullet",
+            [AmmoType.Shell] = "Shell",
+        }.ToFrozenDictionary();
+
+        public static FrozenDictionary<AmmoWeight, string> AmmoWeightStrings = new Dictionary<AmmoWeight, string>
+        {
+            [AmmoWeight.Light] = "Light",
+            [AmmoWeight.Medium] = "Medium",
+            [AmmoWeight.Heavy] = "Heavy",
+        }.ToFrozenDictionary();
+    }
+
+    public static class ActionIds
+    {
+        public const int ItemEquipId = 0;
+        public const int ItemUnequipId = 1;
+        public const int ItemDeleteId = 2;
     }
 }

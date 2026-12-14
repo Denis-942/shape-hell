@@ -75,6 +75,8 @@ public sealed partial class GameManager : Node
     public CanvasLayer CanvasRoot { get; private set; }
     [Export]
     public Marker3D SpawnerPosition { get; private set; } // NOTE temporary
+    [Export]
+    public ItemTooltip ItemTooltip { get; private set; }
 
     // ! Members
 
