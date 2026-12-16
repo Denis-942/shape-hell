@@ -168,6 +168,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="TestDummy" parent="GameWorld/Holders/Entities" unique_id=1653649264 instance=ExtResource("4_rcsry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5)
 
 [node name="Items" type="Node" parent="GameWorld/Holders" unique_id=1340794023]
 
@@ -419,7 +420,6 @@ grow_vertical = 2
 metadata/_edit_lock_ = true
 
 [node name="MainMenu" type="Control" parent="CanvasLayer/Menus" unique_id=191423243]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -825,7 +825,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 250.0
+offset_left = 16.0
 offset_top = 16.0
 offset_right = -16.0
 offset_bottom = -16.0

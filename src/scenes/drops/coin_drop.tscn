@@ -11,6 +11,7 @@ albedo_color = Color(1, 1, 0, 1)
 material = SubResource("StandardMaterial3D_w1yfh")
 
 [node name="CoinDrop" type="RigidBody3D" unique_id=1424294664 node_paths=PackedStringArray("_mesh")]
+collision_layer = 16
 script = ExtResource("1_kd1wn")
 _mesh = NodePath("MeshInstance3D")
 metadata/_custom_type_script = "uid://c01ih5jipqw4a"

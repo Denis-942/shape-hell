@@ -245,6 +245,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
 
     protected void UpdateSlot(int index, T? item)
     {
+        GD.Print(index);
         _slots[index] = item;
         SlotUpdated?.Invoke(index, item);
     }
@@ -253,7 +254,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
     {
         for (int i = 0; i < _slots.Length; i++)
         {
-            if (_slots[i] != null) return i;
+            if (_slots[i] == null) return i;
         }
         return -1;
     }

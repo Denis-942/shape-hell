@@ -4,14 +4,16 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w1yfh"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0dabg"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_npldt"]
 albedo_color = Color(1, 0.54901963, 0, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ibaxp"]
-material = SubResource("StandardMaterial3D_0dabg")
+material = SubResource("StandardMaterial3D_npldt")
 
-[node name="AmmoDrop" type="RigidBody3D" unique_id=348901437]
+[node name="AmmoDrop" type="RigidBody3D" unique_id=1795561688 node_paths=PackedStringArray("_mesh")]
+collision_layer = 16
 script = ExtResource("1_npldt")
+_mesh = NodePath("MeshInstance3D")
 metadata/_custom_type_script = "uid://bqvc6wmgpdjro"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1256183602]

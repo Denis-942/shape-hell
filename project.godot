@@ -317,6 +317,7 @@ reload={
 [physics]
 
 3d/physics_engine="Jolt Physics"
+3d/default_gravity=50.0
 
 [rendering]
 

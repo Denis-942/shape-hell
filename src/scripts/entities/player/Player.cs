@@ -33,9 +33,9 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     public Scalable<float, int> MaxHealth { get; private set; }
     public Level Level { get; private set; } = new(1);
 
-    public Inventory Inventory { get; private set; } = new(1024); // NOTE temporary capacity
+    public Inventory Inventory { get; private set; } = new(8); // NOTE temporary capacity
 
-    public Hotbar Hotbar { get; private set; } = new(1); // NOTE temporary capacity
+    public Hotbar Hotbar { get; private set; } = new(4); // NOTE temporary capacity
 
     public HealthState HealthState { get; private set; }
 
@@ -71,6 +71,8 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     public override void _PhysicsProcess(double delta)
     {
         _controller.PhysicsProcess(delta);
+        ApplyGravity(delta);
+        MoveAndSlide();
     }
 
     public void TakeDamage(float amount)
@@ -171,7 +173,10 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
 
     private void OnItemCollectionAreaBodyEntered(Node3D body)
     {
-        // TODO: implement
+        if (body is Drop drop)
+        {
+            drop.Collect();
+        }
     }
 
     private void OnHotbarWeaponEquipped(GunData data)
@@ -199,4 +204,10 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
         _equippedWeapon = null;
     }
 
+
+    private void ApplyGravity(double delta)
+    {
+        float gravity = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
+        Velocity = Velocity with { Y = Velocity.Y - gravity * (float)delta };
+    }
 }

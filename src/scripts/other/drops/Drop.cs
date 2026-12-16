@@ -1,20 +1,13 @@
 using System;
-using System.Diagnostics;
 using Game.Types;
 using Godot;
 using Utils.Types;
+using Game.Interfaces;
 
 namespace Game;
 
-public abstract partial class DropObject<T> : RigidBody3D
+public abstract partial class Drop : RigidBody3D
 {
-    private Drop<T> _drop;
-    public Drop<T> Drop
-    {
-        get => _drop;
-        set => _drop = value;
-    }
-
     [Export]
     private MeshInstance3D _mesh;
 
@@ -22,11 +15,16 @@ public abstract partial class DropObject<T> : RigidBody3D
 
     public override void _Ready()
     {
-        Debug.Assert(_mesh != null, $"The '{nameof(_mesh)}' is null in '{Name}'");
+        if (_mesh == null)
+        {
+            GD.PushWarning(Utils.Constants.ErrorMessages.NULL_VARIABLE(nameof(_mesh), typeof(MeshInstance3D)));
+        }
     }
 
     public override void _Process(double delta)
     {
+        if (_mesh == null) return;
+
         _mesh.RotateY((float)delta * Mathf.Pi);
         _despawnTimer -= (float)delta;
         if (_despawnTimer <= 0.0f)
@@ -35,9 +33,5 @@ public abstract partial class DropObject<T> : RigidBody3D
         }
     }
 
-    public T Collect()
-    {
-        QueueFree();
-        return _drop.Collect();
-    }
+    public abstract void Collect();
 }

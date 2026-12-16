@@ -45,16 +45,16 @@ public class PlayerController(Player player)
     {
         var spaceState = _player.GetWorld3D().DirectSpaceState;
         Vector2 mousePosition = _player.GetViewport().GetMousePosition();
-        Vector3 origin = _player.Camera.ProjectRayNormal(mousePosition);
+        Vector3 origin = _player.Camera.ProjectRayOrigin(mousePosition);
         Vector3 end = origin + _player.Camera.ProjectRayNormal(mousePosition) * 1000;
         // camera_detection layer
-        uint layer = (uint)ProjectSettings.GetSetting("layer_names/3d_physics/layer_6");
+        uint layer = (uint)Mathf.Pow(2, 5);
         var query = PhysicsRayQueryParameters3D.Create(origin, end, layer);
-        var dict = spaceState.IntersectRay(query);
+        var result = spaceState.IntersectRay(query);
 
-        if (dict.Count != 0)
+        if (result.Count > 0)
         {
-            Vector3 position = (Vector3)dict["position"];
+            Vector3 position = (Vector3)result["position"];
             _player.Orientation.LookAt(position);
             Vector3 rot = _player.Orientation.Rotation;
             _player.Orientation.Rotation = rot with { X = 0.0f };
@@ -71,8 +71,6 @@ public class PlayerController(Player player)
         float speedZ = inputDir.Y * GetSpeed();
 
         _player.Velocity = new Vector3(speedX, vel.Y, speedZ);
-
-        _player.MoveAndSlide();
     }
 
     private float GetSpeed()

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://2wpfmodbl7m" path="res://src/scripts/ui/InventorySlot.cs" id="1_jb4o8"]
 
 [node name="InventorySlot" type="MenuButton" unique_id=1461682357 node_paths=PackedStringArray("ItemNameLabel")]
+custom_minimum_size = Vector2(100, 100)
 offset_right = 100.0
 offset_bottom = 100.0
 disabled = true

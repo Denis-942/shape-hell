@@ -90,6 +90,14 @@ public sealed partial class GameManager : Node
         {
             _isGamePlaying = value;
             GetTree().Paused = !_isGamePlaying || _isGamePaused;
+            if (GetTree().Paused)
+            {
+                GamePaused?.Invoke();
+            }
+            else
+            {
+                GameUnpaused?.Invoke();
+            }
         }
     }
 
@@ -101,7 +109,7 @@ public sealed partial class GameManager : Node
         {
             _isGamePaused = value;
             GetTree().Paused = !_isGamePlaying || _isGamePaused;
-            if (_isGamePaused)
+            if (GetTree().Paused)
             {
                 GamePaused?.Invoke();
             }
@@ -260,6 +268,8 @@ public sealed partial class GameManager : Node
 
     public void StartGame()
     {
+        GD.Print("count ", Player.Inventory.Count);
+
         // TODO: move to Player OnGameStarted event method
         // Reset player position, clear inventory, heal, and give ammo
         Player.GlobalPosition = new Vector3(0.0f, 2.0f, 0.0f);
@@ -280,6 +290,25 @@ public sealed partial class GameManager : Node
         StartWave(1);
 
         GameStarted?.Invoke();
+
+        GD.Print("count ", Player.Inventory.Count);
+
+
+        // NOTE temporary
+        {
+            AmmoType type = AmmoType.Bullet;
+            AmmoWeight weight = AmmoWeight.Light;
+            int amount = 10;
+
+            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (ammoDrop) =>
+            {
+                ammoDrop.Amount = amount;
+                ammoDrop.Type = type;
+                ammoDrop.Weight = weight;
+                ammoDrop.Position = new Vector3(0.0f, 3.0f, -10.0f);
+                ItemHolder.AddChild(ammoDrop);
+            });
+        }
     }
 
     public void ExitGame()
@@ -297,13 +326,11 @@ public sealed partial class GameManager : Node
     public void PauseGame()
     {
         IsGamePaused = true;
-        GamePaused?.Invoke();
     }
 
     public void UnpauseGame()
     {
         IsGamePaused = false;
-        GameUnpaused?.Invoke();
     }
 
     private void StartWave(int waveNumber)
@@ -378,19 +405,19 @@ public sealed partial class GameManager : Node
 
         if (OS.HasFeature("editor"))
         {
-            weaponScene = _starterEditorWeaponData.GunScene;
+            weaponScene = _starterEditorWeaponData.DropScene;
         }
         else
         {
-            weaponScene = _starterWeaponData.GunScene;
+            weaponScene = _starterWeaponData.DropScene;
         }
 
-        Spawner.Spawn<Gun>(weaponScene, (gun) =>
+        Spawner.Spawn<WeaponDrop>(weaponScene, (weaponDrop) =>
         {
-            gun.Position = weaponPosition;
-            gun.Data = _starterWeaponData;
-            gun.Data.Level.Value = 1;
-            ItemHolder.AddChild(gun);
+            weaponDrop.Data = _starterWeaponData;
+            weaponDrop.Data.Level.Value = 1;
+            weaponDrop.Position = weaponPosition;
+            ItemHolder.AddChild(weaponDrop);
         });
     }
 
@@ -425,9 +452,11 @@ public sealed partial class GameManager : Node
             int randomItemIndex = Random.Shared.Next(0, items.Count);
             GunData itemData = Utils.Functions.RandomElement(items);
             itemData.Level.Value = enemy.Level.Value;
-            Spawner.Spawn<Gun>(itemData.GunScene, (gun) =>
+            Spawner.Spawn<WeaponDrop>(itemData.DropScene, (weaponDrop) =>
             {
-                gun.Position = itemPosition;
+                weaponDrop.Data = itemData;
+                weaponDrop.Position = itemPosition;
+                ItemHolder.AddChild(weaponDrop);
             });
         }
 
@@ -443,11 +472,12 @@ public sealed partial class GameManager : Node
             float weightMultiplier = 5.0f - ((int)weight * 2);
             int amount = (int)(Random.Shared.Next(1, 11) * levelMultiplier * typeMultiplier * weightMultiplier);
 
-            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (t) =>
+            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (ammoDrop) =>
             {
-                var drop = new Drop<AmmoEntry>(new AmmoEntry(amount, type, weight));
-                t.Drop.Data = drop;
-                t.Position = enemy.Position;
+                ammoDrop.Amount = amount;
+                ammoDrop.Type = type;
+                ammoDrop.Weight = weight;
+                ammoDrop.Position = enemy.Position;
             });
         }
     }

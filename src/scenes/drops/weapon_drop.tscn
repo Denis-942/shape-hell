@@ -13,6 +13,7 @@ height = 0.7
 radial_segments = 16
 
 [node name="WeaponDrop" type="RigidBody3D" unique_id=1996205716 node_paths=PackedStringArray("_mesh")]
+collision_layer = 16
 script = ExtResource("1_wuh2r")
 _mesh = NodePath("MeshInstance3D")
 metadata/_custom_type_script = "uid://mlvn20ca8446"
