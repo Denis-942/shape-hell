@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://ksswesqao185"]
+
+[sub_resource type="Gradient" id="Gradient_33wk5"]
+offsets = PackedFloat32Array(0, 0.2, 0.85, 1)
+colors = PackedColorArray(1, 0.5019608, 0, 0, 1, 0.627451, 0, 0.8156863, 1, 0.7529412, 0, 0.8156863, 1, 0.8784314, 0, 0.2509804)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_s0bkk"]
+gradient = SubResource("Gradient_33wk5")
+width = 100
+height = 100
+
+[node name="HitscanSprite" type="Sprite3D" unique_id=390242738]
+texture = SubResource("GradientTexture2D_s0bkk")

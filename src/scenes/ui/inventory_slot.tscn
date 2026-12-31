@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://pc0o5dbrtykk"]
+
+[ext_resource type="Script" uid="uid://2wpfmodbl7m" path="res://src/scripts/ui/InventorySlot.cs" id="1_jb4o8"]
+
+[node name="InventorySlot" type="MenuButton" unique_id=1461682357 node_paths=PackedStringArray("ItemNameLabel")]
+custom_minimum_size = Vector2(100, 100)
+offset_right = 100.0
+offset_bottom = 100.0
+disabled = true
+script = ExtResource("1_jb4o8")
+ItemNameLabel = NodePath("Panel/Label")
+metadata/_custom_type_script = "uid://2wpfmodbl7m"
+
+[node name="Panel" type="Panel" parent="." unique_id=904021941]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Panel" unique_id=2066205657]
+custom_minimum_size = Vector2(1, 1)
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/line_spacing = -1
+theme_override_font_sizes/font_size = 14
+text = "placeholder weapon "
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://54llayeryvv3"]
+
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_mfnvu"]
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_mowt8"]
+[ext_resource type="PackedScene" uid="uid://dpq7hxe5c64wd" path="res://src/scenes/weapons/gun.tscn" id="2_h1out"]
+
+[resource]
+script = ExtResource("1_mowt8")
+WeaponName = "Long Range Shotgun"
+FireType = 2
+Rarity = 3
+Rpm = 480
+Rps = 8.0
+FireDelay = 0.125
+ShotCount = 12
+BaseDamage = 11.0
+AmmoWeight = 1
+MaxAmmo = 9
+ReloadTime = 2.1
+Pierce = 5
+BulletRange = 20.0
+SpreadAngle = 12.0
+GunScene = ExtResource("2_h1out")
+DropScene = ExtResource("1_mfnvu")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

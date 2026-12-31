@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://cspt466t886vv"]
+
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_2jvmu"]
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_07tcf"]
+[ext_resource type="PackedScene" uid="uid://dpq7hxe5c64wd" path="res://src/scenes/weapons/gun.tscn" id="2_8qqu1"]
+
+[resource]
+script = ExtResource("1_2jvmu")
+WeaponName = "Automatic Pistol"
+Rarity = 2
+Rpm = 900
+Rps = 15.0
+FireDelay = 0.06666667
+BaseDamage = 8.0
+MaxAmmo = 45
+ReloadTime = 1.7
+Pierce = 3
+BulletRange = 28.0
+SpreadAngle = 6.0
+GunScene = ExtResource("2_8qqu1")
+DropScene = ExtResource("1_07tcf")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GunData" format=3 uid="uid://pj3416necitu"]
+
+[ext_resource type="Script" uid="uid://cnyx3llda0h1e" path="res://src/scripts/resources/GunData.cs" id="1_4itvb"]
+[ext_resource type="PackedScene" uid="uid://c0ubu6qg4r6du" path="res://src/scenes/drops/weapon_drop.tscn" id="1_rkdvq"]
+[ext_resource type="PackedScene" uid="uid://dpq7hxe5c64wd" path="res://src/scenes/weapons/gun.tscn" id="2_7ydkw"]
+
+[resource]
+script = ExtResource("1_4itvb")
+WeaponName = "Machine Gun"
+Rarity = 4
+Rpm = 2400
+Rps = 40.0
+FireDelay = 0.025
+BaseDamage = 24.0
+AmmoWeight = 2
+MaxAmmo = 400
+ReloadTime = 3.0
+Pierce = 4
+BulletRange = 30.0
+SpreadAngle = 14.0
+GunScene = ExtResource("2_7ydkw")
+DropScene = ExtResource("1_rkdvq")
+metadata/_custom_type_script = "uid://cnyx3llda0h1e"

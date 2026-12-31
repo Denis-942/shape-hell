@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://b3feapoxasmjl"]
+
+[ext_resource type="Script" uid="uid://b2dukvdlqxei2" path="res://src/scripts/ui/HotbarSlot.cs" id="1_lpeuu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_abbe6"]
+bg_color = Color(1, 1, 1, 0.3764706)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="HotbarSlot" type="MenuButton" unique_id=2002302885 node_paths=PackedStringArray("_slotBorder", "ItemNameLabel")]
+custom_minimum_size = Vector2(70, 70)
+offset_right = 70.0
+offset_bottom = 70.0
+script = ExtResource("1_lpeuu")
+_slotBorder = NodePath("Border")
+ItemNameLabel = NodePath("Panel/Label")
+metadata/_custom_type_script = "uid://b2dukvdlqxei2"
+
+[node name="Panel" type="Panel" parent="." unique_id=1566235944]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Panel" unique_id=1570161351]
+custom_minimum_size = Vector2(1, 1)
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/line_spacing = -1
+theme_override_font_sizes/font_size = 10
+text = "placeholder weapon "
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Border" type="Panel" parent="." unique_id=96549728]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_abbe6")

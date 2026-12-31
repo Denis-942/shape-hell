@@ -1,0 +1,185 @@
+[gd_scene format=3 uid="uid://6yvuuhtq0gtu"]
+
+[ext_resource type="Script" uid="uid://ccji5bc6xmcnl" path="res://src/scripts/ui/ItemTooltip.cs" id="1_rekh5"]
+[ext_resource type="FontFile" uid="uid://c6aj2iphg5erv" path="res://assets/fonts/roboto_mono/RobotoMono-VariableFont_wght.ttf" id="2_pw0fv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lpeuu"]
+content_margin_left = 8.0
+content_margin_top = 12.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_kmngf"]
+line_spacing = -2.0
+
+[node name="ItemTooltip" type="Control" unique_id=1353553137 node_paths=PackedStringArray("_itemNameLabel", "_itemLevelLabel", "_rarityLabel", "_fireTypeLabel", "_damageLabel", "_burstLabel", "_rpmLabel", "_ammoLabel", "_ammoTypeLabel", "_ammoWeightLabel", "_reloadTimeLabel", "_pierceLabel", "_rangeLabel", "_spreadLabel")]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_rekh5")
+_itemNameLabel = NodePath("PanelContainer/VBoxContainer/NameLabel")
+_itemLevelLabel = NodePath("PanelContainer/VBoxContainer/Level")
+_rarityLabel = NodePath("PanelContainer/VBoxContainer/Rarity")
+_fireTypeLabel = NodePath("PanelContainer/VBoxContainer/FireType")
+_damageLabel = NodePath("PanelContainer/VBoxContainer/Stats/Damage")
+_burstLabel = NodePath("PanelContainer/VBoxContainer/Stats/Burst")
+_rpmLabel = NodePath("PanelContainer/VBoxContainer/Stats/Rpm")
+_ammoLabel = NodePath("PanelContainer/VBoxContainer/Stats/Ammo")
+_ammoTypeLabel = NodePath("PanelContainer/VBoxContainer/Stats/AmmoType")
+_ammoWeightLabel = NodePath("PanelContainer/VBoxContainer/Stats/AmmoWeight")
+_reloadTimeLabel = NodePath("PanelContainer/VBoxContainer/Stats/ReloadTime")
+_pierceLabel = NodePath("PanelContainer/VBoxContainer/Stats/Pierce")
+_rangeLabel = NodePath("PanelContainer/VBoxContainer/Stats/Range")
+_spreadLabel = NodePath("PanelContainer/VBoxContainer/Stats/Spread")
+metadata/_custom_type_script = "uid://ccji5bc6xmcnl"
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=209967662]
+layout_mode = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_lpeuu")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1150253645]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=963331772]
+custom_minimum_size = Vector2(128, 0)
+clip_contents = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_pw0fv")
+text = "Test Weapon"
+label_settings = SubResource("LabelSettings_kmngf")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="PanelContainer/VBoxContainer" unique_id=377208636]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Level" type="RichTextLabel" parent="PanelContainer/VBoxContainer" unique_id=1486706102]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "[color=cyan]Level X[/color]"
+fit_content = true
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="Rarity" type="RichTextLabel" parent="PanelContainer/VBoxContainer" unique_id=1808343302]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Legendary"
+fit_content = true
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="FireType" type="RichTextLabel" parent="PanelContainer/VBoxContainer" unique_id=1390701527]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Single Fire"
+fit_content = true
+autowrap_mode = 0
+horizontal_alignment = 1
+
+[node name="Stats" type="VBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=529002047]
+layout_mode = 2
+
+[node name="Damage" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=1347472315]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Damage: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Burst" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=863351561]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Burst: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Rpm" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=688724752]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Rpm: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Ammo" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=1910549005]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Ammo: x / x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="AmmoType" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=1116655196]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Ammo Type: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="AmmoWeight" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=1794858348]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Ammo Weight: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="ReloadTime" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=434936751]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Reload Time: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Pierce" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=952265034]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Pierce: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Range" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=1096374936]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Range: x"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Spread" type="RichTextLabel" parent="PanelContainer/VBoxContainer/Stats" unique_id=842843511]
+layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("2_pw0fv")
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Spread: x "
+fit_content = true
+autowrap_mode = 0

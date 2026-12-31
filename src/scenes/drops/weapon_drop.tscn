@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://c0ubu6qg4r6du"]
+
+[ext_resource type="Script" uid="uid://mlvn20ca8446" path="res://src/scripts/other/drops/WeaponDrop.cs" id="1_wuh2r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4xt1x"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riqys"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_af0kg"]
+material = SubResource("StandardMaterial3D_riqys")
+radius = 0.15
+height = 0.7
+radial_segments = 16
+
+[node name="WeaponDrop" type="RigidBody3D" unique_id=1996205716 node_paths=PackedStringArray("Mesh")]
+collision_layer = 16
+script = ExtResource("1_wuh2r")
+Mesh = NodePath("MeshInstance3D")
+metadata/_custom_type_script = "uid://mlvn20ca8446"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=195938618]
+shape = SubResource("BoxShape3D_4xt1x")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=525181483]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_af0kg")
