@@ -5,83 +5,110 @@ using System;
 
 namespace Game;
 
-[GlobalClass]
-public partial class Spawner : Node, IHasLevel
+// [GlobalClass]
+public partial class Spawner<T> where T : Node3D // : Node
 {
-    private static PackedScene _coinDropScene; // TODO: move to GameManager
-    private static PackedScene _ammoDropScene; // TODO: move to GameManager
+    public event Action Finished;
+    public event Action<Node> Spawned;
+    public event Action SpawnedWave;
+    private event Action<int> SpawnCountChanged;
 
-    public Level Level { get; private set; }
-
-    private Node _spawnParent;
-    private bool _isActive = false;
-    private float _spawnTimer;
-    private int _totalSpawnCount;
+    private int SpawnCount
+    {
+        get => _spawnCount;
+        set
+        {
+            _spawnCount = value;
+            SpawnCountChanged?.Invoke(_spawnCount);
+        }
+    }
     private int _spawnCount;
-    private SpawnerData _data;
 
-    public Spawner(SpawnerData data)
+    private int _totalSpawnCount;
+    private SpawnerData _data;
+    private Timer _timer;
+    private Action<T> _initFunc;
+
+
+    public Spawner(SpawnerData data, Action<T> initFunc)
     {
         _data = data;
-        _spawnTimer = _data.SpawnInterval;
-        GameManager.Instance.SpawnerHolder.AddChild(this);
-    }
-
-    public override void _Process(double delta)
-    {
-        if (!_data.SpawnInfinitely && _spawnCount >= _data.TotalSpawnAmount)
+        _initFunc = initFunc;
+        _timer = new()
         {
-            QueueFree();
-        }
-
-        if (!_isActive || _totalSpawnCount >= _data.SpawnLimit)
+            Name = "SpawnerTimer",
+        };
+        _timer.Timeout += () =>
         {
-            return;
-        }
-        _spawnTimer -= (float)delta;
-
-        // TODO: test "count"
-        int count = Mathf.Min(_data.SpawnAmount - _spawnCount, _data.TotalSpawnAmount - _totalSpawnCount);
-        for (int i = 0; i < count; i++)
+            int count = Mathf.Min(Mathf.Min(_data.SpawnLimit - SpawnCount, _data.SpawnAmount), _data.TotalSpawnAmount - _totalSpawnCount);
+            for (int i = 0; i < count; i++)
+            {
+                Spawn();
+            }
+            SpawnedWave?.Invoke();
+        };
+        SpawnCountChanged += (count) =>
         {
-            Spawn();
-            _totalSpawnCount++;
-        }
+            if (count >= _data.SpawnLimit)
+            {
+                _timer.Stop();
+            }
+            else if (_totalSpawnCount >= _data.TotalSpawnAmount)
+            {
+                _timer.Stop();
+                Finished?.Invoke();
+            }
+            else
+            {
+                if (_timer.IsStopped())
+                {
+                    _timer.Start(_data.SpawnInterval);
+                }
+            }
+        };
+        SpawnedWave += () =>
+        {
+            if (SpawnCount < _data.SpawnLimit && _totalSpawnCount < _data.TotalSpawnAmount)
+            {
+                _timer.Start(_data.SpawnInterval);
+            }
+        };
+        GameManager.Instance.TimerHolder.AddChild(_timer);
+        _timer.Start();
     }
 
     public void Spawn()
     {
-        Node3D scene = _data.SpawnScene.Instantiate<Node3D>();
-        scene.TreeExiting += () => _spawnCount--;
+        T node;
 
-        scene.Position = GetRandomPosition();
-        _spawnParent.AddChild(scene);
+        if (_data.SpawnSceneArr != null && _data.SpawnSceneArr.Length > 0)
+        {
+            node = Utils.Functions.RandomElement(_data.SpawnSceneArr).Instantiate<T>();
+        }
+        else
+        {
+            node = _data.SpawnScene.Instantiate<T>();
+        }
 
-        _spawnCount++;
+        node.TreeExiting += () => SpawnCount--;
 
-        _spawnTimer = _data.SpawnInterval;
+        node.Position = GetRandomPosition();
+
+        _initFunc.Invoke(node);
+
+        _data.SpawnParent.AddChild(node);
+
+
+        _totalSpawnCount++;
+        SpawnCount++;
+
+        Spawned?.Invoke(node);
     }
 
-    public static void Spawn<T>(PackedScene spawnScene, Action<T> initFunc = null) where T : class
+    public static void Spawn(PackedScene spawnScene, Action<T> initFunc = null)
     {
         T scene = spawnScene.Instantiate<T>();
         initFunc?.Invoke(scene);
-    }
-
-    public void Activate(bool resetTimer)
-    {
-        _isActive = true;
-        if (resetTimer) _spawnTimer = _data.SpawnInterval;
-    }
-
-    public void Deactivate()
-    {
-        _isActive = false;
-    }
-
-    public bool IsActive()
-    {
-        return _isActive;
     }
 
     private Vector3 GetRandomPosition()

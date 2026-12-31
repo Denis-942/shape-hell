@@ -1,5 +1,6 @@
 using System;
 using System.Reflection.Metadata;
+using Game.Enums;
 using Game.Types;
 using Godot;
 
@@ -43,8 +44,10 @@ public partial class ItemTooltip : Tooltip
         Show();
         _itemNameLabel.Text = data.WeaponName;
         _itemLevelLabel.Text = $"[color=cyan]Level {(int)data.Level}";
+
         string rarityColor = Constants.Colors.RarityColors[data.Rarity].ToHtml();
-        _rarityLabel.Text = $"[color={rarityColor}]";
+        string rarityString = Constants.Strings.RarityStrings[data.Rarity];
+        _rarityLabel.Text = $"[color={rarityColor}]{rarityString}";
 
         string fireTypeString = Constants.Strings.FireTypeStrings[data.FireType];
         _fireTypeLabel.Text = fireTypeString;
@@ -52,7 +55,7 @@ public partial class ItemTooltip : Tooltip
         int padding = 34;
         string colorPrefix = "[color=#eee]";
 
-        _damageLabel.Text = $"{colorPrefix}Damage[/color]".PadRight(padding) + data.Damage;
+        _damageLabel.Text = $"{colorPrefix}Damage[/color]".PadRight(padding) + $"{(float)data.Damage.Scaled:F1}";
         _burstLabel.Visible = data.FireType == Enums.FireType.Burst;
         _burstLabel.Text = $"{colorPrefix}Burst[/color]".PadRight(padding) + data.BurstCount;
         _rpmLabel.Text = $"{colorPrefix}Fire Rate[/color]".PadRight(padding) + $"{data.Rpm} [color=gray]rpm";

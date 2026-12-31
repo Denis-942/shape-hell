@@ -1,13 +1,15 @@
 using Godot;
 using System;
-using Utils;
-
+using Utils.Types;
 namespace Game.Types;
 
 [Tool]
 [GlobalClass]
 public partial class GunData : Resource
 {
+    public event Action<int> AmmoAmountChanged;
+    public event Action StartedReloading;
+
     [Export]
     public string WeaponName { get; set; }
 
@@ -102,8 +104,16 @@ public partial class GunData : Resource
     private int _shotCount = 5;
 
     [Export]
+    private float BaseDamage
+    {
+        get => _baseDamage;
+        set
+        {
+            _baseDamage = value;
+            Damage.Base = _baseDamage;
+        }
+    }
     private float _baseDamage;
-    public Utils.Types.Scalable<float, int> Damage;
 
     [Export]
     public Enums.AmmoType AmmoType { get; private set; }
@@ -127,18 +137,55 @@ public partial class GunData : Resource
     [Export]
     public PackedScene DropScene { get; private set; }
 
-    public int Ammo { get; set; }
+    public Scalable<float, int> Damage;
 
-    public Utils.Types.Level Level { get; set; } = new();
+    public int Ammo
+    {
+        get => _ammo;
+        set
+        {
+            _ammo = value;
+            AmmoAmountChanged?.Invoke(_ammo);
+        }
+    }
+    private int _ammo;
+
+    public Level Level { get; set; } = new();
 
     public GunData()
     {
         // INFO temporary scaling
-        Damage = new(_baseDamage, 1, (b, s) => b * s);
+        Damage = new(BaseDamage, 1, (b, s) => b * (1.0f + (s - 1) * 0.15f));
         Level.Changed += (newLevel) => Damage.Scalar = newLevel;
     }
 
-    // TODO: Copy()
+    public GunData Copy()
+    {
+        GunData copy = Duplicate() as GunData;
+        // copy.WeaponName = WeaponName;
+        // copy.FireType = FireType;
+        // copy.Rarity = Rarity;
+        // copy.Rpm = Rpm;
+        // copy.Rps = Rps;
+        // copy.FireDelay = FireDelay;
+        // copy.BurstCount = BurstCount;
+        // copy.BurstInterval = BurstInterval;
+        // copy.ShotCount = ShotCount;
+        // copy.BaseDamage = BaseDamage;
+        // copy.AmmoType = AmmoType;
+        // copy.AmmoWeight = AmmoWeight;
+        // copy.MaxAmmo = MaxAmmo;
+        // copy.ReloadTime = ReloadTime;
+        // copy.Pierce = Pierce;
+        // copy.BulletRange = BulletRange;
+        // copy.SpreadAngle = SpreadAngle;
+        // copy.GunScene = GunScene;
+        // copy.DropScene = DropScene;
+        // copy.Level.Value = Level.Value;
+        // copy.Ammo = MaxAmmo;
+
+        return copy;
+    }
 
     public override void _ValidateProperty(Godot.Collections.Dictionary property)
     {
@@ -212,5 +259,11 @@ public partial class GunData : Resource
                 break;
 
         }
+    }
+
+
+    public void TemporaryMethodInvokeStartedReloadingEvent()
+    {
+        StartedReloading?.Invoke();
     }
 }

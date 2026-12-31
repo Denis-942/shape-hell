@@ -8,6 +8,8 @@
 size = Vector3(1, 0.5, 1)
 
 [node name="Enemy" type="CharacterBody3D" unique_id=1928649395 node_paths=PackedStringArray("_attackArea", "_mesh")]
+collision_layer = 4
+collision_mask = 71
 script = ExtResource("1_ffr4i")
 _attackArea = NodePath("PayerAttackArea")
 _mesh = NodePath("Model")
@@ -19,14 +21,14 @@ debug_color = Color(0.046666622, 0, 0.7, 0.41960785)
 
 [node name="PlayerDetectionArea" type="Area3D" parent="." unique_id=2059848161]
 collision_layer = 0
-collision_mask = 4
+collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerDetectionArea" unique_id=322709658]
 debug_color = Color(0.68833333, 0.7, 0, 0.41960785)
 
 [node name="PayerAttackArea" type="Area3D" parent="." unique_id=1994645367]
 collision_layer = 0
-collision_mask = 4
+collision_mask = 64
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PayerAttackArea" unique_id=1243143323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)

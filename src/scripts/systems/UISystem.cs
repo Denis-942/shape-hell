@@ -1,10 +1,9 @@
-using Godot;
 using System;
 using System.Collections.Generic;
-using Game.Types;
-using Game.Enums;
 using System.Diagnostics;
-using System.Threading.Tasks;
+using Game.Enums;
+using Game.Types;
+using Godot;
 
 namespace Game;
 
@@ -74,6 +73,8 @@ public partial class UISystem : Node
     [Export]
     private Label _gameplayOverlayPlayerAmmoLabel;
     [Export]
+    private Label _gameplayOverlayPlayerMaxAmmoLabel;
+    [Export]
     private Label _gameplayOverlayPlayerBulletAmmoLabel;
     [Export]
     private Label _gameplayOverlayPlayerShellAmmoLabel;
@@ -114,8 +115,8 @@ public partial class UISystem : Node
 
         InitSlots();
 
-        HideOverlay(_gameplayOverlay);
-        ShowMenu(_mainMenu);
+        // HideOverlay(_gameplayOverlay);
+        // ShowMenu(_mainMenu);
     }
 
     private void InitEvents()
@@ -129,7 +130,8 @@ public partial class UISystem : Node
         _deathMenuRestartButton.Pressed += GameManager.Instance.StartGame;
         _deathMenuMainMenuButton.Pressed += GameManager.Instance.ExitGame;
 
-        _gameplayOverlayPlayerAmmoLabel.Text = "0 / 0";
+        _gameplayOverlayPlayerAmmoLabel.Text = "";
+        _gameplayOverlayPlayerMaxAmmoLabel.Text = "";
         _gameplayOverlayPlayerBulletAmmoLabel.Text = "Bullets  0 L / 0 M / 0 H";
         _gameplayOverlayPlayerShellAmmoLabel.Text = "Shells   0 L / 0 M / 0 H";
     }
@@ -158,6 +160,7 @@ public partial class UISystem : Node
         game.Player.Inventory.AmmoAmountChanged += OnInventoryAmmoAmountChanged;
         game.Player.Inventory.SlotUpdated += OnInventorySlotUpdated;
 
+        game.Player.Hotbar.SlotUpdated += OnHotbarSlotUpdated;
         game.Player.Hotbar.WeaponEquipped += OnHotbarWeaponEquipped;
         game.Player.Hotbar.WeaponUnequipped += OnHotbarWeaponUnequipped;
     }
@@ -255,7 +258,7 @@ public partial class UISystem : Node
         progressBar.Value = Mathf.Remap(value, 0.0f, 1.0f, min, max);
 
         float health = GameManager.Instance.Player.Health;
-        float maxHealth = GameManager.Instance.Player.MaxHealth;
+        float maxHealth = GameManager.Instance.Player.MaxHealth.Scaled;
         _gameplayOverlayPlayerHealthLabel.Text = $"{health} / {maxHealth}";
         _gameplayOverlayPlayerHealthPercentageLabel.Text = $"{(int)(health / maxHealth * 100.0f)}%";
     }
@@ -286,12 +289,36 @@ public partial class UISystem : Node
 
     private void OnHotbarWeaponEquipped(GunData data)
     {
-        // TODO: implement
+        _gameplayOverlayPlayerAmmoLabel.Text = $"{data.Ammo}";
+        _gameplayOverlayPlayerMaxAmmoLabel.Text = $"{data.MaxAmmo}";
+        data.AmmoAmountChanged += OnHotbarCurrentWeaponAmmoAmountChanged;
+        data.StartedReloading += OnHotbarCurrentWeaponStartedReloading;
     }
 
     private void OnHotbarWeaponUnequipped(GunData data)
     {
-        // TODO: implement
+        _gameplayOverlayPlayerAmmoLabel.Text = "";
+        _gameplayOverlayPlayerMaxAmmoLabel.Text = "";
+        data.AmmoAmountChanged -= OnHotbarCurrentWeaponAmmoAmountChanged;
+    }
+
+    private void OnHotbarCurrentWeaponAmmoAmountChanged(int amount)
+    {
+        _gameplayOverlayPlayerAmmoLabel.Text = $"{amount}";
+        int maxAmmo = GameManager.Instance.Player.Hotbar.CurrentWeapon.MaxAmmo;
+        if (amount / (float)maxAmmo < 1f / 3f)
+        {
+            _gameplayOverlayPlayerAmmoLabel.AddThemeColorOverride("font_color", Color.FromHtml("e04040f0"));
+        }
+        else
+        {
+            _gameplayOverlayPlayerAmmoLabel.AddThemeColorOverride("font_color", Color.FromHtml("000000f0"));
+        }
+    }
+
+    private void OnHotbarCurrentWeaponStartedReloading()
+    {
+        _gameplayOverlayPlayerAmmoLabel.Text = "reloading...";
     }
 
     private void OnInventoryOpened()
@@ -367,24 +394,26 @@ public partial class UISystem : Node
     {
         if (playtime < 60.0)
         {
-            // in seconds
-            _mainMenuPlaytimeLabel.Text = $"Playtime: {playtime:F2}s";
+            int seconds = (int)playtime;
+            _mainMenuPlaytimeLabel.Text = $"Playtime: {seconds}s";
         }
         else if (playtime < 3600.0)
         {
-            // in minutes
-            _mainMenuPlaytimeLabel.Text = $"Playtime: {playtime / 60.0:F1}m";
+            int seconds = (int)playtime % 60;
+            int minutes = (int)playtime / 60;
+            _mainMenuPlaytimeLabel.Text = $"Playtime: {minutes}m {seconds}s";
         }
         else
         {
-            // in hours
-            _mainMenuPlaytimeLabel.Text = $"Playtime: {playtime / 3600.0:F1}";
+            int minutes = (int)playtime / 60 % 60;
+            int hours = (int)playtime / 3600;
+            _mainMenuPlaytimeLabel.Text = $"Playtime: {hours}h {minutes}m";
         }
     }
 
     private void OnEnemyKillCountChanged(int count)
     {
-        _deathMenuEnemyKillCountLabel.Text = "Enemies killed: {count}";
+        _deathMenuEnemyKillCountLabel.Text = $"Enemies killed: {count}";
     }
 
     private void OnGamePaused()

@@ -6,12 +6,13 @@ namespace Utils.Types
 {
     public class Dice<T>(Dictionary<T, float> initialItems = null)
     {
-        private Dictionary<T, float> _entries = initialItems;
+        private Dictionary<T, float> _entries = initialItems ?? [];
 
         public T Roll()
         {
             if (Validate() == false)
             {
+                GD.PushWarning($"Cannot roll '{this}' because it is invalid");
                 return default;
             }
             float rolledWeight = GD.Randf();

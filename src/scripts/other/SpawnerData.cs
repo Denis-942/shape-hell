@@ -2,25 +2,39 @@ using Godot;
 
 namespace Game;
 
+// TODO: maybe replace SpawnerData with required fields in Spawner ?
+
 [GlobalClass]
 public partial class SpawnerData : Resource
 {
+    public SpawnerData(PackedScene spawnScene)
+    {
+        SpawnScene = spawnScene;
+    }
+    public SpawnerData(PackedScene[] spawnSceneArr)
+    {
+        SpawnSceneArr = spawnSceneArr;
+    }
+
     [Export]
-    public bool SpawnInfinitely = false;
+    public required bool SpawnInfinitely = false;
     [Export]
-    public int ActivationWave;
+    public required int ActivationWave;
     [Export]
     public PackedScene SpawnScene;
     [Export]
-    public int TotalSpawnAmount;
+    public PackedScene[] SpawnSceneArr;
     [Export]
-    public int SpawnAmount;
+    public required int TotalSpawnAmount;
     [Export]
-    public int SpawnLimit;
+    public required int SpawnAmount;
     [Export]
-    public float SpawnInterval;
+    public required int SpawnLimit;
     [Export]
-    public float SpawnRadius;
+    public required float SpawnInterval;
     [Export]
-    public Vector3 SpawnPosition;
+    public required float SpawnRadius;
+    [Export]
+    public required Vector3 SpawnPosition;
+    public required Node SpawnParent;
 }

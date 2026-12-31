@@ -46,6 +46,15 @@ namespace Game.Constants
 
     public static class Strings
     {
+        public static FrozenDictionary<Rarity, string> RarityStrings = new Dictionary<Rarity, string>
+        {
+            [Rarity.Common] = "Common",
+            [Rarity.Uncommon] = "Uncommon",
+            [Rarity.Rare] = "Rare",
+            [Rarity.Epic] = "Epic",
+            [Rarity.Legendary] = "Legendary",
+        }.ToFrozenDictionary();
+
         public static FrozenDictionary<FireType, string> FireTypeStrings = new Dictionary<FireType, string>
         {
             [FireType.Single] = "Single Fire",

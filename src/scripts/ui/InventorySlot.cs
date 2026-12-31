@@ -19,10 +19,13 @@ public partial class InventorySlot : MenuButton
 
         GetPopup().IdPressed += (id) =>
         {
-
             if (id == Constants.ActionIds.ItemEquipId)
             {
-                if (hotbar.IsFull()) return;
+                if (hotbar.IsFull())
+                {
+                    GD.PushWarning("hotbar is full");
+                    return;
+                }
 
                 inv.Move(_index, hotbar);
             }
@@ -39,6 +42,7 @@ public partial class InventorySlot : MenuButton
             if (data == null) return;
 
             tooltip.Target = this;
+            tooltip.Offset = new Vector2(120.0f, 0.0f);
             tooltip.Display(data);
         };
 
@@ -52,6 +56,7 @@ public partial class InventorySlot : MenuButton
         PopupMenu popup = GetPopup();
         popup.AddItem("Equip", Constants.ActionIds.ItemEquipId);
         popup.AddItem("Delete", Constants.ActionIds.ItemDeleteId);
+        Disabled = true;
     }
 
     public void UpdateData(GunData data)
@@ -62,7 +67,7 @@ public partial class InventorySlot : MenuButton
             ItemNameLabel.Text = "";
             return;
         }
-        Disabled = true;
+        Disabled = false;
         Color color = Constants.Colors.RarityColors[data.Rarity];
         ItemNameLabel.AddThemeColorOverride("font_color", color);
         ItemNameLabel.Text = data.WeaponName;

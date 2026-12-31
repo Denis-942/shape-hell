@@ -83,7 +83,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
 
     public void RemoveAt(int index)
     {
-        if (!Functions.IsIndexValid(index, this))
+        if (!Functions.IsIndexValid(index, _slots.Length - 1))
         {
             GD.PushWarning(Utils.Constants.ErrorMessages.INDEX_OUT_OF_BOUNDS(index));
             return;
@@ -120,7 +120,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
 
     public void Move(int index, Storage<T> storage)
     {
-        if (!Functions.IsIndexValid(index, storage))
+        if (!Functions.IsIndexValid(index, this))
         {
             GD.PushWarning(Utils.Constants.ErrorMessages.INDEX_OUT_OF_BOUNDS(index));
             return;
@@ -141,6 +141,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
             return;
         }
         storage.Add(_slots[index]);
+        Count--;
         UpdateSlot(index, null);
     }
 
@@ -177,6 +178,7 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
             return;
         }
         T temp = _slots[index1]!;
+        Count--;
         UpdateSlot(index1, storage[index2]);
         storage.UpdateSlot(index2, temp);
     }
@@ -245,7 +247,6 @@ public class Storage<T>(int capacity) : ICollection<T?> where T : class
 
     protected void UpdateSlot(int index, T? item)
     {
-        GD.Print(index);
         _slots[index] = item;
         SlotUpdated?.Invoke(index, item);
     }

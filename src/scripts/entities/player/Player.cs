@@ -11,7 +11,7 @@ namespace Game;
 public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
 {
     private const float CameraZoomSensitivity = 2.0f;
-    private const float MaxCameraZoom = 50.0f;
+    private const float MaxCameraZoom = 20.0f;
     private const float MinCameraZoom = 10.0f;
 
     [Export]
@@ -33,7 +33,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     public Scalable<float, int> MaxHealth { get; private set; }
     public Level Level { get; private set; } = new(1);
 
-    public Inventory Inventory { get; private set; } = new(8); // NOTE temporary capacity
+    public Inventory Inventory { get; private set; } = new(64); // NOTE temporary capacity
 
     public Hotbar Hotbar { get; private set; } = new(4); // NOTE temporary capacity
 
@@ -53,7 +53,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     {
         _controller = new(this);
         // NOTE temporary scaling function
-        MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * s);
+        MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * (1.0f + (s - 1) * 0.15f));
         Health = new(MaxHealth.Scaled);
         Level.Changed += (newValue) => MaxHealth.Scalar = newValue;
         ConnectEvents();
@@ -66,6 +66,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
         HandleWeapon();
         HandlePassiveHealthRegen(delta);
         HandleZoom();
+        HandleHotbar();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -79,6 +80,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     {
         Health.Value -= amount;
         if (Health.Value <= 0) Die();
+        _passiveHealthRegenTimer = _passiveHealthRegenMaxCooldown;
     }
 
     public void Die()
@@ -110,17 +112,42 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
     {
         if (_equippedWeapon == null) return;
 
-        if (Input.IsActionJustPressed("use_primary"))
+        if (Input.IsActionPressed("use_primary"))
         {
-            _equippedWeapon.StartShooting();
+            if (_equippedWeapon.Data.Ammo == 0) _equippedWeapon.Reload();
+            _equippedWeapon.Shoot();
         }
-        else if (Input.IsActionJustReleased("use_primary"))
-        {
-            _equippedWeapon.StopShooting();
-        }
+        // else if (Input.IsActionJustReleased("use_primary"))
+        // {
+        //     _equippedWeapon.StopShooting();
+        // }
         else if (Input.IsActionJustPressed("reload"))
         {
             _equippedWeapon.Reload();
+        }
+    }
+
+    private void HandleHotbar()
+    {
+        if (Input.IsActionJustPressed("equip_slot_1"))
+        {
+            if (Hotbar[0] != null) Hotbar.EquipWeapon(0);
+        }
+        else if (Input.IsActionJustPressed("equip_slot_2"))
+        {
+            if (Hotbar[1] != null) Hotbar.EquipWeapon(1);
+        }
+        else if (Input.IsActionJustPressed("equip_slot_3"))
+        {
+            if (Hotbar[2] != null) Hotbar.EquipWeapon(2);
+        }
+        else if (Input.IsActionJustPressed("equip_slot_4"))
+        {
+            if (Hotbar[3] != null) Hotbar.EquipWeapon(3);
+        }
+        else if (Input.IsActionJustPressed("unequip"))
+        {
+            Hotbar.UnequipWeapon();
         }
     }
 
@@ -188,6 +215,7 @@ public partial class Player : CharacterBody3D, IHasHealth, IDamageable, IHasLeve
         }
         // add the gun to the players hand and reset its position and rotation
         Gun gun = data.GunScene.Instantiate<Gun>();
+        gun.Data = data;
         _hand.AddChild(gun);
         gun.Position = Vector3.Zero;
         gun.Rotation = Vector3.Zero;

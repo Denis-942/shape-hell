@@ -1,17 +1,33 @@
+using Game;
 using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
+
 
 namespace Utils
 {
     public static class Functions
     {
+        public static async Task DelayFrame()
+        {
+            if (Engine.GetMainLoop() is SceneTree tree)
+            {
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            }
+        }
+
+        public static async Task Delay(int ms)
+        {
+            await Task.Delay(ms);
+        }
+
         public static T RandomElement<T>(ICollection<T> collection)
         {
             int index = Random.Shared.Next(0, collection.Count);
-            return collection.ElementAt<T>(index);
+            return collection.ElementAt(index);
         }
 
         public static bool IsIndexValid<T>(int index, ICollection<T> collection)
@@ -22,6 +38,14 @@ namespace Utils
                 return false;
             }
             return index >= 0 && index < collection.ToArray().Length;
+        }
+        public static bool IsIndexValid(int index, int lastIndex)
+        {
+            return index >= 0 && index <= lastIndex;
+        }
+        public static bool IsIndexValid(int index, int startIndex, int lastIndex)
+        {
+            return index >= startIndex && index <= lastIndex;
         }
 
         public static class ProjectInfo

@@ -2,6 +2,7 @@ using System;
 
 namespace Utils.Types;
 
+// TODO: remove this and replace all Level occurences in other scripts with Notifying<int>
 public class Level(int initialValue = 0) : Notifying<int>(initialValue)
 {
     public static implicit operator int(Level level) => level.Value;

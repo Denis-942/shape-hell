@@ -47,7 +47,7 @@ public class Scalable<TBase, TScalar>(TBase baseValue, TScalar scalarValue, Func
     public TBase Scaled => ScalingFunc(Base, Scalar);
 
 
-    public static implicit operator TBase(Scalable<TBase, TScalar> scalable) => scalable.Scaled;
+    // public static implicit operator TBase(Scalable<TBase, TScalar> scalable) => scalable.Scaled;
 }
 // public static class Scalable
 // {

@@ -7,9 +7,11 @@
 [sub_resource type="BoxMesh" id="BoxMesh_hwyk6"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_l2v1k"]
-radius = 2.0
+radius = 3.0
 
 [node name="Player" type="CharacterBody3D" unique_id=401067819 node_paths=PackedStringArray("_itemCollectionArea", "Orientation", "Camera", "_hand")]
+collision_layer = 64
+collision_mask = 7
 script = ExtResource("1_cusn3")
 _itemCollectionArea = NodePath("ItemCollectionArea")
 Orientation = NodePath("Orientation")
@@ -29,7 +31,7 @@ mesh = SubResource("BoxMesh_hwyk6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 
 [node name="CameraHolder" type="Node3D" parent="." unique_id=1079846779]
-transform = Transform3D(0.7071067, -0.54167515, 0.45451945, 0, 0.6427876, 0.7660444, -0.7071067, -0.54167515, 0.45451945, 0, 0, 0)
+transform = Transform3D(0.7071067, -0.4999999, 0.4999999, 0, 0.7071067, 0.7071067, -0.7071067, -0.4999999, 0.4999999, 0, 0, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraHolder" unique_id=1211784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)

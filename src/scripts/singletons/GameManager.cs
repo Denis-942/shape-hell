@@ -52,6 +52,7 @@ public sealed partial class GameManager : Node
     public event Action<int> HighScoreChanged;
     public event Action<int> BestWaveChanged;
     public event Action<double> PlaytimeChanged;
+    public event Action<int> EnemyCountChanged;
     public event Action InventoryOpened; // TODO: move to Player
     public event Action InventoryClosed; // TODO: move to Player
 
@@ -67,6 +68,8 @@ public sealed partial class GameManager : Node
     public Node SpawnerHolder { get; private set; }
     [Export]
     public Node BulletHolder { get; private set; }
+    [Export]
+    public Node TimerHolder { get; private set; }
     [Export]
     public Node3D Map { get; private set; }
     [Export]
@@ -150,6 +153,10 @@ public sealed partial class GameManager : Node
         {
             _score = value;
             ScoreChanged?.Invoke(_score);
+            if (_score > HighScore)
+            {
+                HighScore = _score;
+            }
         }
     }
 
@@ -172,6 +179,10 @@ public sealed partial class GameManager : Node
         {
             _currentWave = value;
             CurrentWaveChanged?.Invoke(_currentWave);
+            if (_currentWave > BestWave)
+            {
+                BestWave = _currentWave;
+            }
         }
     }
 
@@ -197,11 +208,25 @@ public sealed partial class GameManager : Node
         }
     }
 
+    private int _enemyCount;
+    public int EnemyCount
+    {
+        get => _enemyCount;
+        private set
+        {
+            _enemyCount = value;
+            EnemyCountChanged?.Invoke(_enemyCount);
+        }
+    }
+
     private string _lastPlayedVersion;
     private GunData _starterWeaponData;
     private GunData _starterEditorWeaponData;
-    private int _waveEnemiesLeft;
     private PackedScene _ammoDropScene;
+    private PackedScene _cubeEnemyScene;
+    private PackedScene _cuboidEnemyScene;
+    private PackedScene _cylinderEnemyScene;
+    private List<Spawner<Enemy>> _spawners = [];
 
 
     // ! Methods
@@ -212,23 +237,36 @@ public sealed partial class GameManager : Node
         ProcessMode = ProcessModeEnum.Always;
     }
 
-    public override void _Ready()
+    public async override void _Ready()
     {
         LoadWeaponDatas();
 
         EnemyDied += OnEnemyDied;
         Player.Died += OnPlayerDied;
         WaveFinished += OnWaveFinished;
+        EnemyCountChanged += OnEnemyCountChanged;
         EnemyKillCount = 0;
         PlayerDeathCount = 0;
+
         HighScore = 0;
         BestWave = 0;
         Playtime = 0;
+
         _ammoDropScene = GD.Load<PackedScene>("res://src/scenes/drops/ammo_drop.tscn");
+
+        _cubeEnemyScene = GD.Load<PackedScene>("res://src/scenes/enemies/cube_enemy.tscn");
+        _cuboidEnemyScene = GD.Load<PackedScene>("res://src/scenes/enemies/cuboid_enemy.tscn");
+        _cylinderEnemyScene = GD.Load<PackedScene>("res://src/scenes/enemies/cylinder_enemy.tscn");
 
         _lastPlayedVersion = Utils.Functions.ProjectInfo.GetVersion();
 
+
+        await Utils.Functions.DelayFrame();
+
         LoadGameData();
+
+        // go to main menu
+        ExitGame();
     }
 
     public override void _Process(double delta)
@@ -268,14 +306,13 @@ public sealed partial class GameManager : Node
 
     public void StartGame()
     {
-        GD.Print("count ", Player.Inventory.Count);
 
         // TODO: move to Player OnGameStarted event method
         // Reset player position, clear inventory, heal, and give ammo
         Player.GlobalPosition = new Vector3(0.0f, 2.0f, 0.0f);
         Player.Inventory.Clear();
         Player.Health.Value = Player.MaxHealth.Scaled;
-        Player.Inventory.SetAmmo(400, AmmoType.Bullet, AmmoWeight.Light);
+        // Player.Inventory.SetAmmo(400, AmmoType.Bullet, AmmoWeight.Light);
 
         KillAllEnemies();
         ClearAllDrops();
@@ -291,16 +328,15 @@ public sealed partial class GameManager : Node
 
         GameStarted?.Invoke();
 
-        GD.Print("count ", Player.Inventory.Count);
 
 
         // NOTE temporary
         {
             AmmoType type = AmmoType.Bullet;
             AmmoWeight weight = AmmoWeight.Light;
-            int amount = 10;
+            int amount = 500;
 
-            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (ammoDrop) =>
+            Spawner<AmmoDrop>.Spawn(_ammoDropScene, (ammoDrop) =>
             {
                 ammoDrop.Amount = amount;
                 ammoDrop.Type = type;
@@ -309,6 +345,77 @@ public sealed partial class GameManager : Node
                 ItemHolder.AddChild(ammoDrop);
             });
         }
+    }
+
+    private void StartWave(int waveNumber)
+    {
+        CurrentWave = waveNumber;
+
+        // NOTE temporary commented
+        // int waveEnemyCount = 0;
+
+        int waveEnemyCount = (int)(5 + (CurrentWave * 0.95f));
+
+        PackedScene[] enemyScenes;
+
+        if (CurrentWave >= 25)
+        {
+            enemyScenes = [_cubeEnemyScene, _cuboidEnemyScene, _cylinderEnemyScene];
+        }
+        else if (CurrentWave >= 10)
+        {
+            enemyScenes = [_cubeEnemyScene, _cuboidEnemyScene];
+        }
+        else
+        {
+            enemyScenes = [_cubeEnemyScene];
+        }
+
+        SpawnerData data = new(enemyScenes)
+        {
+            SpawnInfinitely = false,
+            ActivationWave = CurrentWave,
+            TotalSpawnAmount = waveEnemyCount,
+            SpawnAmount = 2,
+            SpawnLimit = waveEnemyCount / 2,
+            SpawnInterval = 1.0f,
+            SpawnRadius = 20.0f,
+            SpawnPosition = SpawnerPosition.GlobalPosition,
+            SpawnParent = EntityHolder
+        };
+
+        Spawner<Enemy> spawner = new(data, (enemy) =>
+        {
+            enemy.Level.Value = CurrentWave;
+        });
+
+        _spawners.Add(spawner);
+
+        // wtf | is this, why does it work, and why does it need to be here
+        // i just typed 'wtf' and | it worked, i have no idea why, but it works, and it needs to be here, otherwise the spawner won't spawn enemies, and i have no idea why
+        // left sides are what i typed and right sides | are what godot autocompleted it to, and it works, and it needs to be here, otherwise the spawner won't spawn enemies, and i have no idea why
+        // right sides are ai generated by github copilot, im crine
+        //
+        // anyway tf is this lambda omg
+        spawner.Spawned += (enemy) =>
+        {
+            EnemyCount++;
+            (enemy as Enemy).Died += () => { OnEnemyDied((Enemy)enemy); };
+        };
+
+        spawner.Finished += () =>
+        {
+            _spawners.Remove(spawner);
+        };
+
+        Player.Level.Value = CurrentWave;
+        WaveStarted?.Invoke(CurrentWave);
+        SaveGameData();
+    }
+
+    private void StartNextWave()
+    {
+        StartWave(CurrentWave + 1);
     }
 
     public void ExitGame()
@@ -333,26 +440,6 @@ public sealed partial class GameManager : Node
         IsGamePaused = false;
     }
 
-    private void StartWave(int waveNumber)
-    {
-        CurrentWave = waveNumber;
-
-        // NOTE temporary commented
-        // int waveEnemyCount = 0;
-
-        int waveEnemyAmount = (int)(5 + (CurrentWave * 0.95f));
-
-        // TODO: implement spawning
-
-        Player.Level.Value = CurrentWave;
-        WaveStarted?.Invoke(CurrentWave);
-        SaveGameData();
-    }
-
-    private void StartNextWave()
-    {
-        StartWave(CurrentWave + 1);
-    }
 
     private void KillAllEnemies()
     {
@@ -412,7 +499,7 @@ public sealed partial class GameManager : Node
             weaponScene = _starterWeaponData.DropScene;
         }
 
-        Spawner.Spawn<WeaponDrop>(weaponScene, (weaponDrop) =>
+        Spawner<WeaponDrop>.Spawn(weaponScene, (weaponDrop) =>
         {
             weaponDrop.Data = _starterWeaponData;
             weaponDrop.Data.Level.Value = 1;
@@ -421,9 +508,17 @@ public sealed partial class GameManager : Node
         });
     }
 
+    private void OnEnemyCountChanged(int count)
+    {
+        if (count == 0 && _spawners.Count == 0)
+        {
+            WaveFinished?.Invoke(CurrentWave);
+        }
+    }
+
     private void OnEnemyDied(Enemy enemy)
     {
-        _waveEnemiesLeft--;
+        EnemyCount--;
         EnemyKillCount++;
         Score += (int)(10 + ((CurrentWave - 1) * 0.5f));
 
@@ -432,14 +527,37 @@ public sealed partial class GameManager : Node
         bool hasWeaponDrop = GD.Randf() <= 0.20f - Mathf.Min((CurrentWave - 1) * 0.005f, 0.15f);
         if (hasWeaponDrop)
         {
+
+            // TODO: preferably make those rarity sets cached and reuse them
             Dice<Rarity> raritySet = new();
-            raritySet.AddEntries(
-                (Rarity.Common, 0.25f),
-                (Rarity.Uncommon, 0.28f),
-                (Rarity.Rare, 0.20f),
-                (Rarity.Epic, 0.12f),
-                (Rarity.Legendary, 0.05f)
-            );
+            if (CurrentWave >= 25)
+            {
+                raritySet.AddEntries(
+                    (Rarity.Common, 0.40f),
+                    (Rarity.Uncommon, 0.30f),
+                    (Rarity.Rare, 0.20f),
+                    (Rarity.Epic, 0.09f),
+                    (Rarity.Legendary, 0.01f)
+                );
+            }
+            else if (CurrentWave >= 10)
+            {
+                raritySet.AddEntries(
+                    (Rarity.Common, 0.45f),
+                    (Rarity.Uncommon, 0.35f),
+                    (Rarity.Rare, 0.15f),
+                    (Rarity.Epic, 0.05f)
+                );
+            }
+            else
+            {
+                raritySet.AddEntries(
+                    (Rarity.Common, 0.50f),
+                    (Rarity.Uncommon, 0.40f),
+                    (Rarity.Rare, 0.10f)
+                );
+            }
+
             Rarity rarity = raritySet.Roll();
             float positionX = enemy.GlobalPosition.X + (float)GD.RandRange(-1.0, 1.0);
             float positionZ = enemy.GlobalPosition.Z + (float)GD.RandRange(-1.0, 1.0);
@@ -450,9 +568,9 @@ public sealed partial class GameManager : Node
                 if (item.Rarity == rarity) items.Add(item);
             }
             int randomItemIndex = Random.Shared.Next(0, items.Count);
-            GunData itemData = Utils.Functions.RandomElement(items);
+            GunData itemData = Utils.Functions.RandomElement(items).Copy();
             itemData.Level.Value = enemy.Level.Value;
-            Spawner.Spawn<WeaponDrop>(itemData.DropScene, (weaponDrop) =>
+            Spawner<WeaponDrop>.Spawn(itemData.DropScene, (weaponDrop) =>
             {
                 weaponDrop.Data = itemData;
                 weaponDrop.Position = itemPosition;
@@ -468,16 +586,17 @@ public sealed partial class GameManager : Node
             AmmoType type = Utils.Functions.RandomElement(Enum.GetValues<AmmoType>());
             AmmoWeight weight = Utils.Functions.RandomElement(Enum.GetValues<AmmoWeight>());
             float levelMultiplier = 1.0f + ((enemy.Level - 1) * 0.1f);
-            float typeMultiplier = type == AmmoType.Bullet ? 4.0f : 1.0f;
-            float weightMultiplier = 5.0f - ((int)weight * 2);
+            float typeMultiplier = type == AmmoType.Bullet ? 3.0f : 1.0f;
+            float weightMultiplier = 3.0f - ((int)weight);
             int amount = (int)(Random.Shared.Next(1, 11) * levelMultiplier * typeMultiplier * weightMultiplier);
 
-            Spawner.Spawn<AmmoDrop>(_ammoDropScene, (ammoDrop) =>
+            Spawner<AmmoDrop>.Spawn(_ammoDropScene, (ammoDrop) =>
             {
                 ammoDrop.Amount = amount;
                 ammoDrop.Type = type;
                 ammoDrop.Weight = weight;
                 ammoDrop.Position = enemy.Position;
+                ItemHolder.AddChild(ammoDrop);
             });
         }
     }
@@ -490,7 +609,7 @@ public sealed partial class GameManager : Node
 
     private async void OnWaveFinished(int wave)
     {
-        await Task.Delay(1000);
+        await Utils.Functions.Delay(2000);
         StartNextWave();
     }
 
@@ -514,7 +633,7 @@ public sealed partial class GameManager : Node
 
         if (err != Error.Ok)
         {
-            GD.PushWarning("failed to load game data");
+            GD.PushError("failed to load game data");
         }
 
         HighScore = (int)config.GetValue("stats", "high_score", 0);

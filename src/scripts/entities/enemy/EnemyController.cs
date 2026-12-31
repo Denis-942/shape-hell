@@ -23,14 +23,14 @@ public class EnemyController(Enemy enemy)
         Vector3 direction = Vector3.Zero;
         if (!_enemy.IsPlayerInAttackArea)
         {
-            direction = _enemy.Position.DirectionTo(_enemy.Position);
+            direction = _enemy.Position.DirectionTo(GameManager.Instance.Player.Position);
         }
         float speedX = direction.X * _enemy.Speed;
         float speedZ = direction.Z * _enemy.Speed;
 
         // cool ass keyword, stupidly rare microsoft W
         _enemy.Velocity = _enemy.Velocity with { X = speedX, Z = speedZ };
-        _enemy.LookAt(_enemy.Position);
+        _enemy.LookAt(GameManager.Instance.Player.Position);
         _enemy.MoveAndSlide();
     }
 }

@@ -35,7 +35,7 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
     public Notifying<float> Health { get; private set; }
     public Scalable<float, int> MaxHealth { get; private set; }
     public Scalable<float, int> Damage { get; private set; }
-    public Level Level { get; private set; }
+    public Level Level { get; private set; } = new();
     public HealthState HealthState { get; private set; } = HealthState.Alive;
     public bool IsPlayerInAttackArea { get; private set; } = false;
 
@@ -50,17 +50,20 @@ public partial class Enemy : CharacterBody3D, IHasHealth, IDamageable, IHasLevel
         _controller = new(this);
 
         // INFO temporary scaling functions
-        MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * s);
-        Damage = new(_baseDamage, Level.Value, (b, s) => b * s);
-
+        MaxHealth = new(_baseMaxHealth, Level.Value, (b, s) => b * (1.0f + (s - 1) * 0.2f));
         Health = new(MaxHealth.Scaled);
+
+
+        Damage = new(_baseDamage, Level.Value, (b, s) => b * (1.0f + (s - 1) * 0.25f));
+
+
         Level.Changed += (newValue) =>
         {
             MaxHealth.Scalar = newValue;
             Damage.Scalar = newValue;
         };
 
-        _raritySet = new(_raritySetData.ToDictionary());
+        // _raritySet = new(_raritySetData.ToDictionary());
 
         _attackArea.BodyEntered += OnAttackAreaBodyEntered;
         _attackArea.BodyExited += OnAttackAreaBodyExited;

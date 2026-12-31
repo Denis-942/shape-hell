@@ -7,15 +7,18 @@
 [resource]
 script = ExtResource("1_itylp")
 WeaponName = "Pistol"
-Rpm = 600
-Rps = 10.0
-FireDelay = 0.1
-_baseDamage = 10.0
-MaxAmmo = 15
+Rpm = 240
+Rps = 4.0
+FireDelay = 0.25
+BurstCount = 50
+BurstInterval = 0.005
+ShotCount = 10
+BaseDamage = 9.0
+MaxAmmo = 10
 ReloadTime = 0.5
 Pierce = 2
-BulletRange = 20.0
-SpreadAngle = 5.0
+BulletRange = 15.0
+SpreadAngle = 4.0
 GunScene = ExtResource("2_67sq8")
 DropScene = ExtResource("1_8gup0")
 metadata/_custom_type_script = "uid://cnyx3llda0h1e"

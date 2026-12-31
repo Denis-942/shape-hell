@@ -2,90 +2,130 @@ using Godot;
 using Game.Types;
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace Game;
 
 [GlobalClass]
 public partial class Gun : Node3D
 {
-    public event Action<int> AmmoAmountChanged;
-
     public GunData Data { get; set; }
 
     private double _timer = 0.0f;
     private bool _shooting = false;
     private bool _reloading = false;
 
+    private Queue<(HitscanEntry entry, ulong timePoint)> _shotQueue = new(1024 * 2);
+
+    private bool _isShooting = false;
+
+
+    public override void _Ready()
+    {
+        // AmmoAmountChanged += (int amount) => GD.Print(amount);
+    }
 
     public override void _Process(double delta)
     {
         if (_timer > 0.0) _timer -= delta;
 
-        if (_timer <= 0.0)
+        // if (_timer <= 0.0)
+        // {
+        //     if (CanShoot() && _shooting)
+        //     {
+        //         Shoot();
+        //     }
+        // }
+
+        while (_shotQueue.Count > 0)
         {
-            if (CanShoot())
+            if (_shotQueue.Peek().timePoint > Time.GetTicksMsec()) return;
+
+            (HitscanEntry entry, ulong timePoint) = _shotQueue.Dequeue();
+
+            // for brust wepaons to fix the position and direction not updating since the first fired shot from the burst
+            if (Data.FireType == Enums.FireType.Burst)
             {
-                Shoot();
+                entry.OriginPoint = GlobalPosition;
+                entry.Direction = GetRandomDirection();
             }
+
+
+            if (Data.FireType != Enums.FireType.Shotgun) Data.Ammo--;
+            Fire(entry);
         }
+
+        _isShooting = false;
     }
 
-    private async void Shoot()
+    public void Shoot()
     {
-        _shooting = true;
+        if (!CanShoot()) return;
+
+        _isShooting = true;
+
         switch (Data.FireType)
         {
             case Game.Enums.FireType.Single:
-                Fire();
-                Data.Ammo -= 1;
-                AmmoAmountChanged?.Invoke(Data.Ammo);
+                while (_timer <= 0.0)
+                {
+                    QueueShot();
+                    _timer += Data.FireDelay;
+                }
                 break;
             case Game.Enums.FireType.Burst:
-                Fire();
-                for (int i = 0; i < Mathf.Min(Data.BurstCount, Data.Ammo); i++)
+                int shotCount = Mathf.Min(Data.BurstCount, Data.Ammo);
+                for (int i = 0; i < shotCount; i++)
                 {
-                    await Task.Delay((int)(Data.BurstInterval * 1000.0));
-                    Fire();
+                    QueueShot((ulong)(Data.BurstInterval * 1000.0 * i));
                 }
+                _timer += Data.FireDelay + ((shotCount - 1) * Data.BurstInterval);
                 break;
             case Game.Enums.FireType.Shotgun:
                 for (int i = 0; i < Data.ShotCount; i++)
                 {
-                    Fire();
+                    QueueShot();
                 }
-                Data.Ammo -= 1;
-                AmmoAmountChanged?.Invoke(Data.Ammo);
+                Data.Ammo--;
+                _timer += Data.FireDelay;
                 break;
         }
-        _shooting = false;
     }
 
-    private void Fire()
+    private void Fire(HitscanEntry entry)
     {
-        HitscanEntry hitscan = new()
+        HitscanAutoload.Instance.FireHitscan(entry);
+    }
+
+    private void QueueShot(ulong timeOffset = 0)
+    {
+        (HitscanEntry entry, ulong timePoint) tuple = (new()
         {
             Damage = Data.Damage.Scaled,
             Pierce = Data.Pierce,
-            OriginPoint = Position,
+            OriginPoint = GlobalPosition,
             MaxDistance = Data.BulletRange,
             Direction = GetRandomDirection()
-        };
+        },
+        Time.GetTicksMsec() + timeOffset
+        );
 
-        HitscanAutoload.Instance.FireHitscan(hitscan);
+        _shotQueue.Enqueue(tuple);
     }
 
-    public void StartShooting()
-    {
-        _shooting = true;
-    }
-    public void StopShooting()
-    {
-        _shooting = false;
-    }
+    // public void StartShooting()
+    // {
+    //     _shooting = true;
+    // }
+    // public void StopShooting()
+    // {
+    //     _shooting = false;
+    //     _shotQueue.Clear();
+    // }
 
     public async void Reload()
     {
-        if (Data.Ammo == 0 || _reloading) return;
+        if (_reloading) return;
 
         // check if player has ammo to reload
         Player player = GameManager.Instance.Player;
@@ -96,6 +136,11 @@ public partial class Gun : Node3D
         }
 
         _reloading = true;
+
+        // i hate my project architecture
+        Data.TemporaryMethodInvokeStartedReloadingEvent();
+
+
         // _reloading = false; // how did i write this?
         await Task.Delay((int)(Data.ReloadTime * 1000.0));
         int ammoNeeded = Data.MaxAmmo - Data.Ammo;
@@ -107,20 +152,20 @@ public partial class Gun : Node3D
         player.Inventory.RemoveAmmo(ammoAdded, Data.AmmoType, Data.AmmoWeight);
 
         _reloading = false;
-        AmmoAmountChanged?.Invoke(Data.Ammo);
     }
 
     private bool CanShoot()
     {
-        return _timer <= 0.0f && Data.Ammo > 0 && _reloading == false && _shooting == false;
+        return _timer <= 0.0f && Data.Ammo > 0 && _reloading == false && !_isShooting;
     }
 
     private Vector3 GetRandomDirection()
     {
         // get random angle using SpreadAngle from GunData
-        double spread = GD.RandRange(-Data.SpreadAngle / 2.0, Data.SpreadAngle / 2.0);
+        float spread = (float)GD.RandRange(-Data.SpreadAngle / 2.0f, Data.SpreadAngle / 2.0f);
 
         // return the random direction using the random spread based on current gun position and rotation
         return -GlobalBasis.Z.Rotated(Vector3.Up, (float)Mathf.DegToRad(spread));
+        // return -GlobalBasis.Z.Rotated(Vector3.Up, Mathf.Pi * 0.9f);
     }
 }

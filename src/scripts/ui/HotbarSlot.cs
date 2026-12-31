@@ -1,6 +1,7 @@
 using Game.Types;
 using Godot;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Game;
 
@@ -35,7 +36,7 @@ public partial class HotbarSlot : InventorySlot
 
             if (id == Constants.ActionIds.ItemUnequipId)
             {
-                if (hotbar.IsFull()) return;
+                if (inv.IsFull()) return;
 
                 hotbar.Move(_index, inv);
             }
@@ -52,6 +53,7 @@ public partial class HotbarSlot : InventorySlot
             if (data == null) return;
 
             tooltip.Target = this;
+            tooltip.Offset = new Vector2(80.0f, 0.0f);
             tooltip.Display(data);
         };
 
@@ -63,6 +65,7 @@ public partial class HotbarSlot : InventorySlot
         };
 
         _slotBorder.Hide();
+
     }
 
     public override void Init(int index)
@@ -72,6 +75,7 @@ public partial class HotbarSlot : InventorySlot
         PopupMenu popup = GetPopup();
         popup.AddItem("Unequip", Constants.ActionIds.ItemUnequipId);
         popup.AddItem("Delete", Constants.ActionIds.ItemDeleteId);
+        Disabled = true;
     }
 
     public void Select()
